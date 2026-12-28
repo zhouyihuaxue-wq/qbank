@@ -1,6 +1,6 @@
 # 題庫池控制台（網頁版）
 
-網址：https://easontseng56.github.io/qbank/console/ （noindex，只從 hub 團隊專區連過來）
+網址：https://zhouyihuaxue-wq.github.io/qbank/console/ （noindex，只從 hub 團隊專區連過來）
 
 - 本頁**不含任何內部資料**。登入 Google（沿用 `app/config.js` 的 clientId）後才從雲端讀資料；對 題庫池 沒權限的帳號讀不到任何東西。
 - 上傳考卷：Drive 可續傳上傳到 `題庫池\01_待處理`，無大小限制；類型、備註、上傳者寫在檔案「說明」欄。

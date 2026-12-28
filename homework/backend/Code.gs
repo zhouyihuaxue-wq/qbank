@@ -23,7 +23,7 @@ var BOOKS = { a1: '高一 CH1', a2: '高一 CH2', a3: '高一 CH3', a4: '高一 
 var CLEAR_AFTER = 2, FOLD_MAX = 20, FOLD_LEN = 12;   // 錯題連續答對幾次移出；資料夾上限（與 book.js 一致）
 var PRACTICE_URL = 'https://script.google.com/macros/s/AKfycbwJKob9L_-y_3hWQxrmA27yCbh029CdCOQYt7ztZl694O-U19Ppuv5E-3oAEQpWKq20/exec';   // 口袋刷題的伺服器：啟動碼只有那邊一套（Eason 2026-12-26），一組碼兩站同一冊一起開
 var VOLUME = { '必修': 'a', '選I': 'b', '選II': 'c', '選III': 'd', '選IV': 'e', '選V': 'f' };   // 口袋刷題的冊 → 本站代號的第一個字
-var BANK_URL = 'https://easontseng56.github.io/qbank/homework/bank.txt';
+var BANK_URL = 'https://zhouyihuaxue-wq.github.io/qbank/homework/bank.txt';
 var SESSION_DAYS = 30;
 var S = { aid: 0, name: 1, who: 2, school: 3, grade: 4, cram: 5, state: 6, acc: 7, sure: 8, right: 9, n: 10, left: 11, min: 12, out: 13, outs: 14, flag: 15, weak: 16, start: 17, end: 18, nth: 19, sub: 20, id: 21, data: 22 };
 

@@ -46,8 +46,8 @@ if '--sync' in sys.argv:
 if '--console' in sys.argv:
     out['links'] = [
         {'name': '題庫池控制板（試算表）', 'desc': '來源待處理、本週結果、待 Eason 處理', 'url': out['control_sheet']},
-        {'name': '題庫池（雲端資料夾）', 'desc': '00_說明～07_紀錄', 'url': 'https://drive.google.com/drive/folders/1XTMgbxorvN3RlfKxak-9T0yR2fD53ztS'},
-        {'name': '01_待處理（收件匣）', 'desc': '新考卷直接丟這裡', 'url': 'https://drive.google.com/drive/folders/1apN5g7sSBm11-T_H8fhOrglnqdTEoos-'},
+        {'name': '題庫池（雲端資料夾）', 'desc': '00_說明～07_紀錄', 'url': 'https://drive.google.com/drive/folders/1b3i1G-EufOOax2wZ2ixEBQAlLBtG_aB_'},
+        {'name': '01_待處理（收件匣）', 'desc': '新考卷直接丟這裡', 'url': 'https://drive.google.com/drive/folders/1Jvw3Q1N6KWoLp8tHdgDaNxYlpntElO9B'},
         {'name': '題庫池新手指南', 'desc': '流程與資料夾說明（Claude Artifact）', 'url': 'https://claude.ai/artifact/DsvRi8W5pnh2NxArnFUEQA'},
         {'name': '控制台（Claude Artifact 版）', 'desc': '可按「通知 Claude 立刻處理」', 'url': 'https://claude.ai/artifact/T4VEC2CvpUCZ3WErRcrBru'},
     ]

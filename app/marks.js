@@ -4,7 +4,7 @@
 //   勘誤\勘誤清單.json      （errata/ 網頁已移除）
 'use strict';
 
-const LOG_FOLDER = (window.CONFIG && CONFIG.logFolderId) || '1UfdFC4p6tGiCwU3juP8ZSpmq6Kz-Zgtc';   // 題庫池\07_紀錄（資料夾 ID 本身不含內容）
+const LOG_FOLDER = (window.CONFIG && CONFIG.logFolderId) || '1Gbjo9z5cKgRY05z19y3_5qLqNjPu--iu';   // 題庫池\07_紀錄（資料夾 ID 本身不含內容）
 const normTag = s => String(s || '').trim().replace(/^【|】$/g, '').replace(/\s+/g, '').replace(/[－—–]/g, '-');
 const paperOf = path => String(path || '').split('/').pop().replace(/\.json$/, '');
 const pickKey = (path, tag) => paperOf(path) + '|' + String(tag || '').trim().replace(/^【|】$/g, '').replace(/\s+/g, '');   // 與 mark/ 的 keyOf 相同

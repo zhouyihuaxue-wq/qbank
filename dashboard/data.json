@@ -86,31 +86,31 @@
   "sites": [
     {
       "name": "段考卷網站",
-      "url": "https://easontseng56.github.io/chem-exam/",
+      "url": "https://zhouyihuaxue-wq.github.io/chem-exam/",
       "count": "251",
       "updated": "2026-11-03"
     },
     {
       "name": "模考內訓（private-mock）",
-      "url": "https://easontseng56.github.io/private-mock/",
+      "url": "https://zhouyihuaxue-wq.github.io/private-mock/",
       "count": "學測 212 回、分科 108 回",
       "updated": "2026-11-03"
     },
     {
       "name": "化奧網站",
-      "url": "https://easontseng56.github.io/chem-olympiad/",
+      "url": "https://zhouyihuaxue-wq.github.io/chem-olympiad/",
       "count": "15",
       "updated": "2026-10-19"
     },
     {
       "name": "離線題庫",
-      "url": "https://easontseng56.github.io/qbank/",
+      "url": "https://zhouyihuaxue-wq.github.io/qbank/",
       "count": "1116 份",
       "updated": "2026-12-02"
     },
     {
       "name": "題庫池儀表板",
-      "url": "https://easontseng56.github.io/qbank/dashboard/",
+      "url": "https://zhouyihuaxue-wq.github.io/qbank/dashboard/",
       "count": "—",
       "updated": "2026-12-02"
     }

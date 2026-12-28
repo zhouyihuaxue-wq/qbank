@@ -159,13 +159,13 @@
   </div>
 </div>
 
-<script src="../app/config.js"></script>
+<script src="../app/config.js?v=202612281"></script>
 <script>
 'use strict';
 (() => {
   // 雲端位置（資料夾 ID 本身不含內容；沒有權限的帳號用它也讀不到任何東西）
-  const POOL = '1XTMgbxorvN3RlfKxak-9T0yR2fD53ztS';     // claude共用資料夾\題庫池
-  const INBOX = '1apN5g7sSBm11-T_H8fhOrglnqdTEoos-';    // 題庫池\01_待處理
+  const POOL = '1b3i1G-EufOOax2wZ2ixEBQAlLBtG_aB_';     // claude共用資料夾\題庫池
+  const INBOX = '1Jvw3Q1N6KWoLp8tHdgDaNxYlpntElO9B';    // 題庫池\01_待處理
   const DATA_PATH = ['05_工具', '儀表板', '控制台資料.json'];
   const API = 'https://www.googleapis.com';
   const SCOPE = 'https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/userinfo.email';
@@ -244,7 +244,7 @@
       await req(`${API}/drive/v3/files/${POOL}?fields=id,name&supportsAllDrives=true`);
     } catch (e) {
       const no = e.status === 404 || e.status === 403;
-      $('gateMsg').textContent = no ? `這個帳號（${user || '未知'}）沒有 題庫池 的權限。請換成 yi0506 或 zhouyihuaxue 登入。` : '登入失敗：' + e.message;
+      $('gateMsg').textContent = no ? `這個帳號（${user || '未知'}）沒有 題庫池 的權限。請換成 zhouyihuaxue 登入。` : '登入失敗：' + e.message;
       $('gateMsg').hidden = false;
       $('who').innerHTML = user ? `${esc(user)} <button class="btn sm" id="out">換帳號</button>` : '';
       const o = $('out'); if (o) o.onclick = logout;
