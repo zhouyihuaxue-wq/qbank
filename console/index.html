@@ -348,7 +348,7 @@
     const P = banks.reduce((a, b) => a + (+b.papers || 0), 0), Q = banks.reduce((a, b) => a + (+b.questions || 0), 0);
     const byT = [0, 1, 2, 3].map(t => banks.filter(b => +b.tier === t).reduce((a, b) => a + (+b.questions || 0), 0));
     const todoOpen = (d.todo || []).filter(t => !t.done).length, last = (d.runs || [])[0] || {};
-    $('dsub').innerHTML = `資料更新 ${esc(d.updated)}｜${esc(d.schedule || '')}${d.control_sheet ? `｜<a href="${esc(d.control_sheet)}" target="_blank" rel="noopener">控制板試算表</a>` : ''}`;
+    $('dsub').innerHTML = `已停止更新，數字停在 ${esc(d.updated)}`;
     $('tiles').innerHTML = [['題庫總題數', n(Q)], ['卷數', n(P)], ['Tier 0 競賽', n(byT[0])], ['Tier 1 模考歷屆', n(byT[1])], ['Tier 2 段考', n(byT[2])], ['Tier 3 光碟', n(byT[3])],
       ['待 Eason 處理', todoOpen + ' <small>件</small>'], ['上次執行新卷', n(last.new) + ' <small>份／' + n(last.questions) + ' 題</small>']]
       .map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
