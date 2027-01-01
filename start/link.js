@@ -59,14 +59,14 @@ const LINK = (() => {
     if (m[1] === '必修') return c === 1 && s < 4 ? 'a1' : c === 1 || (c === 2 && s === 1) ? 'a2' : c === 2 || (c === 3 && s < 4) ? 'a3' : 'a4';
     return L.length === 3 ? L[c - 1] : L[m[1] === '選V' ? +(c > 2) : +(c === 3)];   // 選III、選IV：第 1、2 章在前一本；選V：第 3、4 章在後一本
   }
-  /** 口袋刷題的紀錄 → {章: {n 題數, tries 作答次數, right 答對次數, wrong: [錯題題號]}}；對不到章的放在 '' */
+  /** 口袋刷題的紀錄 → {章: {n 題數, tries 作答次數, right 答對次數, wrong: [錯題題號], sec 累計秒數, timed 有記時間的作答次數}}；對不到章的放在 '' */
   async function tally(q) {
     const ids = Object.keys(q).filter(id => id[0] !== '#');
     if (!map && ids.some(id => !/^(必修|選)/.test(q[id][7]))) map = await fetch('../start/map.json').then(r => r.ok ? r.json() : null).catch(() => null);
     const o = {};
     for (const id of ids) {
-      const a = q[id], c = chapter(id, a[7]) || '', x = o[c] || (o[c] = { n: 0, tries: 0, right: 0, wrong: [] });
-      if (a[0]) { x.n++; x.tries += a[0]; x.right += a[1]; }
+      const a = q[id], c = chapter(id, a[7]) || '', x = o[c] || (o[c] = { n: 0, tries: 0, right: 0, wrong: [], sec: 0, timed: 0 });
+      if (a[0]) { x.n++; x.tries += a[0]; x.right += a[1]; if (a[10]) { x.sec += a[10]; x.timed += a[0]; } }
       if (a[4] >= 0) x.wrong.push(id);
     }
     return o;

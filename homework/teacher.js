@@ -45,7 +45,7 @@ function selfHtml(sub) {
 async function selfCard(sub) {
   if (!PT || !PT.students.some(x => x.sub === sub && x.n)) return `<section class="card"><h2>自己練（口袋刷題）</h2><p class="empty">${PT ? '還沒開始。' : esc(PE)}</p></section>`;
   const w = await selfWeak((await LINK.post('p', 'tOne', { sub })).q);
-  return `<h2 class="part">自己練（口袋刷題）</h2><p>${selfHtml(sub).replace('</b>', '</b>　')}</p>${weakHtml(w, { title: '章節', name: LINK.chapterName, unit: '次' })}`;
+  return `<h2 class="part">自己練（口袋刷題）</h2><p>${selfHtml(sub).replace('</b>', '</b>　')}</p>${timeHtml(w, LINK.chapterName)}${weakHtml(w, { title: '章節', name: LINK.chapterName, unit: '次' })}`;
 }
 async function tSelf(sub) {   // 只有口袋刷題紀錄的學生
   const s = PT && PT.students.find(x => x.sub === sub); if (!s) { location.hash = '#t'; return; }

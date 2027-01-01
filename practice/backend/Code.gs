@@ -226,7 +226,7 @@ function tAll_() {
 function tOne_(q) { return { ok: true, q: readRaw_(String(q.sub || '')).q }; }
 
 // ---------- 存紀錄 ----------
-// q[題號] = [作答次數, 答對次數, 最近對錯, 最近時間, 錯題本連對次數(−1＝不在), 收藏時間(0＝無), 修改時間, 章節或卷名, 收藏資料夾(沒有就省略), 最近把握度(−1＝沒選), 累計秒數, 錯因(−1＝沒標), 能力編號]；後四項一起有或一起沒有；「#資料夾」這一筆是資料夾清單；同一題以修改時間新的為準
+// q[題號] = [作答次數, 答對次數, 最近對錯, 最近時間, 錯題本連對次數(−1＝不在), 收藏時間(0＝無), 修改時間, 章節或卷名, 收藏資料夾(沒有就省略), 最近把握度(−1＝沒選), 累計秒數, 錯因(−1＝沒標), 能力編號, 最近一次秒數, 參考秒數]；長度只能是 8、9、13（2027-01-02 以前的紀錄）或 15；「#資料夾」這一筆是資料夾清單；同一題以修改時間新的為準
 function save_(sub, p) {
   var sh = tab_('stu'), row = find_(sh, 14, sub); if (!row) throw err_('no_profile');
   if (sh.getRange(row, 18).getDisplayValue().trim()) throw err_('banned');
@@ -235,12 +235,13 @@ function save_(sub, p) {
   if (!cur.row) throw err_('no_profile');
   for (var id in p.q || {}) {
     var a = p.q[id];
-    if (id.length > 60 || !Array.isArray(a) || a.length < 8 || (a.length > 9 && a.length !== 13) || !/^[^\s=<>]{1,4} ((必修|選[IV]{1,3})?\d-\d|\d{2,4}-[^\s=<>]{1,16})$/.test(a[7])) continue;
+    if (id.length > 60 || !Array.isArray(a) || a.length < 8 || (a.length > 9 && a.length !== 13 && a.length !== 15) || !/^[^\s=<>]{1,4} ((必修|選[IV]{1,3})?\d-\d|\d{2,4}-[^\s=<>]{1,16})$/.test(a[7])) continue;
     var v = a.slice(0, 7).map(Number); if (!v.every(isFinite)) continue;
     v[6] = Math.min(v[6], max);   // 裝置時鐘快太多時不讓它永遠蓋過別台
     v.push(a[7]);
-    if (a[8] || a.length === 13) v.push(id === '#資料夾' ? String(a[8]).slice(0, 600) : text_(a[8], 12));
-    if (a.length === 13) v.push(int_(a[9], -1, 2), int_(a[10], 0, 99999), int_(a[11], -1, 7), String(a[12]).replace(/[^0-6]/g, '').slice(0, 7));
+    if (a[8] || a.length >= 13) v.push(id === '#資料夾' ? String(a[8]).slice(0, 600) : text_(a[8], 12));
+    if (a.length >= 13) v.push(int_(a[9], -1, 2), int_(a[10], 0, 99999), int_(a[11], -1, 7), String(a[12]).replace(/[^0-6]/g, '').slice(0, 7));
+    if (a.length === 15) v.push(int_(a[13], 0, 1200), int_(a[14], 0, 1200));
     if (!cur.q[id] || cur.q[id][6] < v[6]) { cur.q[id] = v; n++; }
   }
   if (n) writeRaw_(cur.row, cur.q);

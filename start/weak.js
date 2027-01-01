@@ -43,16 +43,30 @@ function abilityOf(q, label) {
   if (t.length > 230) a.push(5);
   return a.join('');
 }
+/** 參考秒數：題目長度＋難度估算，公式和 homework/tools/build_books.py 的 typical 一樣；非選題在紙上寫，不估 */
+function refSec(q, lv, label) {
+  if (!q.options) return 0;
+  const g = q.group || {}, size = [...(g.stem || []), ...q.stem, ...q.options.map(o => o[1])].join('').replace(/\s/g, '').length;
+  return Math.round(size / 5 + 15 + 18 * (lv || 3) + (abilityOf(q, label).includes('2') ? 35 : 0) + (q.type === '單選' ? 0 : 20));
+}
+/** 老師看的作答時間：快慢 × 對錯（每題只看最近一次）、各章平均每題時間 */
+function timeHtml(w, name) {
+  const [fo, so, fx, sx] = w.quad, n = fo + so + fx + sx, ch = Object.entries(w.time).filter(([, c]) => c[1]).map(([k, c]) => [name(k), Math.round(c[0] / c[1]), c[1]]).sort((a, b) => b[1] - a[1]);
+  if (!n && !ch.length) return '';
+  return `${n ? `<section class="card"><h2>快慢和對錯</h2><div class="four"><div><b>${fo}</b>快，答對<small>熟練</small></div><div><b>${so}</b>慢，答對<small>會但不熟，要多練</small></div><div class="${fx ? 'hot' : ''}"><b>${fx}</b>快，答錯<small>沒讀完、亂猜或觀念記錯</small></div><div><b>${sx}</b>慢，答錯<small>不會，要重教</small></div></div>${w.rush ? `<p class="warn">有 ${w.rush} 題不到參考時間的三成就送出，可能沒讀完題目。</p>` : ''}<p class="hint" style="margin:10px 0 0">共 ${n} 題，同一題只看最近一次。快慢以參考時間為準，參考時間依題目長度和難度估算。非選題不列入。</p></section>` : ''}
+    ${ch.length ? `<section class="card"><h2>各章平均每題時間</h2>${ch.map(([t, s, k]) => `<div class="wrow time"><span>${esc(t)}</span><b>${secs(s)}</b><small>${k} 次</small></div>`).join('')}<p class="hint" style="margin:10px 0 0">計算題多的章本來就比較久，不要直接跨章比。</p></section>` : ''}`;
+}
 /** 口袋刷題的紀錄 → 和百題炸裂伺服器 analyse_ 一樣的格式；單位是作答次數。q 的格式見 practice/backend/Code.gs 的 save_ */
 async function selfWeak(q) {
-  const w = { n: 0, ok: 0, sec: 0, timed: 0, ref: 0, ab: ABILITY.map(() => [0, 0]), tp: {}, kind: [0, 0, 0, 0], cause: CAUSES.map(() => 0) }, by = await LINK.tally(q);
-  for (const c in by) if (by[c].tries) { w.tp[c] = [by[c].tries, by[c].right]; w.n += by[c].tries; w.ok += by[c].right; }
+  const w = { n: 0, ok: 0, sec: 0, timed: 0, ref: 0, ab: ABILITY.map(() => [0, 0]), tp: {}, kind: [0, 0, 0, 0], cause: CAUSES.map(() => 0), quad: [0, 0, 0, 0], rush: 0, time: {} }, by = await LINK.tally(q);
+  for (const c in by) if (by[c].tries) { w.tp[c] = [by[c].tries, by[c].right]; w.n += by[c].tries; w.ok += by[c].right; w.time[c] = [by[c].sec, by[c].timed]; }
   for (const id in q) {
-    const [n, ok, last] = q[id], [conf = -1, sec = 0, cause = -1, ab = ''] = q[id].slice(9); if (!n || id[0] === '#') continue;
+    const [n, ok, last] = q[id], [conf = -1, sec = 0, cause = -1, ab = '', took = 0, ref = 0] = q[id].slice(9); if (!n || id[0] === '#') continue;
     for (const k of String(ab)) { w.ab[k][0] += n; w.ab[k][1] += ok; }
     if (conf >= 0) w.kind[last ? (conf === 2 ? 3 : 2) : (conf === 2 ? 0 : 1)]++;
     if (cause >= 0) w.cause[cause]++;
     if (sec) { w.sec += sec; w.timed += n; }
+    if (took && ref) { w.quad[(last ? 0 : 2) + (took > ref ? 1 : 0)]++; if (took < ref * 0.3) w.rush++; }   // quad：[快對, 慢對, 快錯, 慢錯]
   }
   return w;
 }
