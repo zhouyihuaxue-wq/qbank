@@ -112,6 +112,7 @@ const BANK_INFO = [   // 資料夾名前綴 → 來源名稱、年份是否西�
   ['Tier1_學測模考', '學測模考', false], ['Tier1_學測歷屆', '學測歷屆', false],
   ['Tier1_指考分科模考', '指考分科模考', false], ['Tier1_指考分科歷屆', '指考分科歷屆', false],
   ['Tier2_段考', '段考', false], ['Tier3_龍騰', '龍騰光碟', false],
+  ['Tier3_周逸光碟題庫', '周逸光碟', false],
 ];
 const SOURCE_ORDER = BANK_INFO.map(b => b[1]).concat(['其他']);
 const TYPE_ORDER = { '單選': 0, '多選': 1, '非選': 2 };
