@@ -18,7 +18,7 @@ let run = null;                // 目前這一回：{name, ids, i, log: {id: 對
 let picked = new Set(), graded = false;
 
 // ---------- 紀錄 ----------
-// log[id] = [作答次數, 答對次數, 最近一次對錯, 最近時間]；wrong[id] = 在錯題本內已連續答對幾次；fav[id] = 收藏時間；fold[id] = 收藏資料夾；x[id] = [最近把握度（−1＝沒選）, 累計秒數, 錯因（−1＝沒標）, 能力編號]；t[id] = 最近修改時間（多台裝置合併用）
+// log[id] = [作答次數, 答對次數, 最近一次對錯, 最近時間]；wrong[id] = 在錯題本內已連續答對幾次；fav[id] = 收藏時間；fold[id] = 收藏資料夾；x[id] = [最近把握度（−1＝沒選）, 累計秒數, 錯因（−1＝沒標）, 能力編號, 最近一次秒數, 參考秒數（0＝非選，不比快慢）]（2027-01-02 以前的紀錄沒有最後兩項）；t[id] = 最近修改時間（多台裝置合併用）
 // 資料夾清單存在假題號 FOLD 底下（fold[FOLD]＝JSON 陣列），跟題目紀錄一起同步，空資料夾才不會不見
 const FOLD = '#資料夾', known = id => byId.has(id) || id === FOLD;
 const blank = () => ({ log: {}, wrong: {}, fav: {}, fold: {}, x: {}, t: {}, pick: null });
@@ -37,7 +37,7 @@ function save() {
 const keepDirtyOk = () => store(dbKey() + ':dirty', [...dirty]);
 function record(id, ok, conf = -1, sec = 0) {
   const old = db.x[id] || [-1, 0, -1, ''];
-  db.x[id] = [conf, Math.min(99999, old[1] + sec), old[2], cur && cur.id === id ? abilityOf(cur, CH[byId.get(id).ch][0]) : old[3]];
+  db.x[id] = [conf, Math.min(99999, old[1] + sec), old[2], cur && cur.id === id ? abilityOf(cur, CH[byId.get(id).ch][0]) : old[3], sec, cur && cur.id === id ? refSec(cur, byId.get(id).lv, CH[byId.get(id).ch][0]) : old[5] || 0];
   const r = db.log[id] || [0, 0, 0, 0];
   db.log[id] = [r[0] + 1, r[1] + (ok ? 1 : 0), ok ? 1 : 0, Date.now()];
   let left = false;
@@ -159,14 +159,14 @@ function home() {
   view.innerHTML = h; showBar(); if (newBook) playOpen();
 }
 function begin(name, ids, mode = 'off', mins = P().mins) {
-  run = { name, ids, i: 0, log: {} };
+  run = { name, ids, i: 0, log: {}, sec: {} };
   if (mode !== 'off') run.clock = { limit: mode === 'down' ? mins * 60000 : 0, used: 0, from: 0 };
   if (location.hash === '#q') question(); else location.hash = '#q';
 }
 
 // ---------- 作答 ----------
 let cur = null, conf = -1;   // conf：這題選的把握度
-const answering = () => cur && !graded;   // 正在寫、還沒送出
+const answering = () => cur && !graded && !($('#res') || {}).innerHTML;   // 正在寫、還沒送出；非選題看了答案就不算作答時間
 async function question() {
   if (!run) { location.hash = '#home'; return; }
   if (run.i >= run.ids.length) return summary();
@@ -247,11 +247,12 @@ function reveal() {
   if (cur.answer) h += `<p><b>${esc(cur.answer)}</b></p>`;
   h += solHtml(cur);
   for (const p of parts) h += `<p><span class="pl">${esc(p.label)}</span> <b>${esc(p.answer)}</b></p>` + (p.solution.length ? blocks(p.solution).join('') : '');
-  $('#res').innerHTML = h + '</div></div>'; showImages($('#res')); bar();
+  watchOn(false); $('#res').innerHTML = h + '</div></div>'; showImages($('#res')); bar();
 }
 function finish(ok) {
   graded = true; run.log[cur.id] = ok; clock(false); watchOn(false); $('#conf').hidden = true;
-  const left = record(cur.id, ok, conf, Math.min(1200, Math.round(watch.ms / 1000)));
+  const sec = run.sec[cur.id] = Math.max(1, Math.min(1200, Math.round(watch.ms / 1000))), left = record(cur.id, ok, conf, sec);
+  $('#res .verdict').insertAdjacentHTML('beforeend', `<span class="took">這題花了 ${secs(sec)}</span>`);
   if (!ok) $('#res .verdict').insertAdjacentHTML('afterend', whyHtml(db.x[cur.id][2]));
   if (!ok) toast('已收進錯題本'); else if (left) toast(`連續答對 ${CLEAR_AFTER} 次，移出錯題本`);
   bar();
@@ -259,11 +260,13 @@ function finish(ok) {
 function next() { run.i++; question(); }
 async function summary() {
   sync(); clock(false); $('.hop').hidden = false;
-  const ids = Object.keys(run.log), ok = ids.filter(i => run.log[i]).length, bad = ids.filter(i => !run.log[i]);
-  view.innerHTML = `${sumHead(ok, ids.length)}
+  const ids = Object.keys(run.log), ok = ids.filter(i => run.log[i]).length, bad = ids.filter(i => !run.log[i]), slow = ids.length < 3 ? [] : ids.slice().sort((a, b) => run.sec[b] - run.sec[a]).slice(0, 3);   // 做滿 3 題才列最花時間的題
+  view.innerHTML = `${sumHead(ok, ids.length, ids.reduce((s, i) => s + run.sec[i], 0))}
     ${bad.length ? `<section class="card"><h2>這回答錯的題</h2><div id="badList"></div></section>` : ''}
+    ${slow.length ? '<section class="card"><h2>最花時間的 3 題</h2><p class="hint">點一下可以再做一次。答對但花很久的題，代表還不夠熟。</p><div id="slowList"></div></section>' : ''}
     <div class="tools">${bad.length ? '<button class="btn pri" data-act="redo">重做答錯的題</button>' : ''}${run.again && pool().length ? `<button class="btn ${bad.length ? '' : 'pri'}" data-act="start">再出 ${Math.min(P().n, pool().length)} 題</button>` : ''}${run.start ? '<button class="btn pri" data-act="start0">回我的資料</button>' : ''}<button class="btn" data-act="home">回去選題</button><button class="btn" data-act="review">看錯題本</button></div>`;
-  if (bad.length) { run.bad = bad; await list($('#badList'), bad); }
+  const R = run, took = id => `${R.log[id] ? '答對' : '答錯'}・${secs(R.sec[id])}　`; run.bad = bad;
+  await Promise.all([bad.length && list($('#badList'), bad), slow.length && list($('#slowList'), slow, false, 0, took)]);
 }
 
 // ---------- 章節進度 ----------
@@ -324,13 +327,13 @@ function review() {
     <div id="bookList">${ids.length ? '' : `<p class="empty">${tab === 'wrong' ? '目前沒有錯題。' : fold ? '這個資料夾還沒有題目。' : '還沒有收藏題目。作答時按「☆ 收藏」就會出現在這裡。'}</p>`}</div></section>`;
   if (ids.length) list($('#bookList'), ids.slice(0, 50), true, ids.length);
 }
-async function list(el, ids, del, total) {
+async function list(el, ids, del, total, note = () => '') {   // note：題號 → 放在小字最前面的說明
   el.innerHTML = '<p class="empty">載入中…</p>';
   let qs;
   try { qs = await Promise.all(ids.map(getQ)); } catch (e) { el.innerHTML = '<p class="empty">題目載入失敗，請檢查網路後重新整理。</p>'; return; }
   el.innerHTML = qs.map(q => {
     const head = (q.stem.find(s => s.trim()) || (q.group && q.group.stem[0]) || '（圖題）');
-    return `<div class="item"><button data-one="${esc(q.id)}"><span class="t">${esc(plain(head))}</span><small>${esc(q.type)}　${esc(chName(CH[byId.get(q.id).ch][0]))}　${esc(q.id)}</small></button>${del && tab === 'fav' ? foldSel(q.id) : ''}${del ? `<button class="btn sm" data-del="${esc(q.id)}" aria-label="移除 ${esc(q.id)}">移除</button>` : ''}</div>`;
+    return `<div class="item"><button data-one="${esc(q.id)}"><span class="t">${esc(plain(head))}</span><small>${note(q.id)}${esc(q.type)}　${esc(chName(CH[byId.get(q.id).ch][0]))}　${esc(q.id)}</small></button>${del && tab === 'fav' ? foldSel(q.id) : ''}${del ? `<button class="btn sm" data-del="${esc(q.id)}" aria-label="移除 ${esc(q.id)}">移除</button>` : ''}</div>`;
   }).join('') + (total > ids.length ? `<p class="hint">只列最近 ${ids.length} 題，共 ${total} 題。</p>` : '');
 }
 // ---------- 事件 ----------

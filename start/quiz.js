@@ -38,9 +38,9 @@ function tick() {
 const watch = { ms: 0, from: 0 };   // 這一題花的時間；切到別的畫面就暫停，最多算 20 分鐘
 function watchOn(on) { if (watch.from) { watch.ms += Date.now() - watch.from; watch.from = 0; } if (on) watch.from = Date.now(); }
 document.addEventListener('visibilitychange', () => { if (watch.from || (!document.hidden && answering() && location.hash === '#q')) watchOn(!document.hidden); });
-/** 做完一回的標題：答對幾題、正確率、作答時間 */
-function sumHead(ok, n) {
-  const c = run.clock;
+/** 做完一回的標題：答對幾題、正確率、作答時間。sec＝各題秒數加總，沒開計時的時候用（口袋刷題才有給） */
+function sumHead(ok, n, sec = 0) {
+  const c = run.clock || (sec ? { used: sec * 1000 } : null);
   return `<h1>${c && c.up ? '時間到，' : ''}${n ? `答對 ${ok}／${n} 題` : '這一回沒有作答'}</h1><p class="lede">${esc(run.name)}${n ? `，正確率 ${pct(ok, n)}%` : ''}${run.ids.length > n ? `，沒作答 ${run.ids.length - n} 題` : ''}${c ? `，作答時間 ${mmss(c.limit ? Math.min(c.used, c.limit) : c.used)}${n ? `，平均每題 ${Math.round(c.used / n / 1000)} 秒` : ''}` : ''}</p>`;
 }
 /** 首頁的冊別卡片；sealed＝剛解鎖，要播特效。沒解鎖的按了去輸入啟動碼 */
