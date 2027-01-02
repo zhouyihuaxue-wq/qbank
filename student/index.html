@@ -4,96 +4,171 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f5f7fb">
+<meta name="theme-color" content="#4f46e5">
 <title>周逸化學・學生入口</title>
 <style>
-:root{--bg:#f5f7fb;--ink:#1e293b;--mute:#64748b;--card:#fff;--line:#e2e8f0;--accent:#4f46e5}
+:root{
+  --ink:#1b2442;--ink2:#334155;--mute:#64748b;--bg:#f4f6fb;--card:#ffffff;--line:#e5e9f2;
+  --indigo:#4f46e5;--violet:#7c3aed;--green:#16a34a;--cyan:#0891b2;--amber:#d97706;--sky:#2563eb;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;min-height:100vh}
-main{max-width:980px;margin:0 auto;padding:28px 16px 12px}
-.eyebrow{font-size:12px;letter-spacing:.3em;color:var(--mute);text-transform:uppercase}
-h1{margin:4px 0 2px;font-size:clamp(28px,5vw,40px);font-weight:800;color:#1b2442;letter-spacing:.02em}
-.sub{color:var(--mute);font-size:15px;margin:0}
-h2{margin:30px 0 10px;font-size:20px;font-weight:800;color:#1b2442}
-h2 small{font-size:12.5px;font-weight:500;color:var(--mute);margin-left:8px}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}
-.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 50px;position:relative;font-size:14px;color:#334155;box-shadow:0 2px 10px -6px #1e293b26}
-.steps li:before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:#eef2ff;color:var(--accent);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
-.steps b{display:block;color:#1e293b;font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-.card{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 2px 10px -6px #1e293b26;transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
-.card:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c,#4f46e5)}
-.card:hover{transform:translateY(-3px);box-shadow:0 12px 26px -12px #1e293b44}
-.card b{font-size:16px;color:#1e293b;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.card i{font-style:normal;font-size:11px;font-weight:700;color:var(--c,#4f46e5);background:#eef2ff;border-radius:999px;padding:1px 8px}
-.card span{font-size:13.5px;color:var(--mute)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
-.faq{margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 18px}
-.faq details{border-top:1px solid var(--line);padding:10px 0}
+
+/* 頂部 */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#1e1b4b 0%,#4338ca 55%,#7c3aed 100%);color:#fff;padding:44px 20px 56px}
+.hero:before{content:"";position:absolute;right:-120px;top:-140px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#fff3 0%,transparent 70%)}
+.hero:after{content:"";position:absolute;left:-80px;bottom:-160px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,#22d3ee55 0%,transparent 70%)}
+.wrap{max-width:1040px;margin:0 auto;position:relative;z-index:1}
+.eyebrow{font-size:12px;letter-spacing:.32em;text-transform:uppercase;opacity:.75}
+.hero h1{margin:8px 0 6px;font-size:clamp(30px,5.2vw,46px);font-weight:800;letter-spacing:.02em}
+.hero p{margin:0;max-width:560px;opacity:.88;font-size:15.5px}
+.pill{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:7px 14px;border-radius:999px;background:#ffffff1f;border:1px solid #ffffff33;font-size:13px}
+.pill i{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #4ade80}
+
+/* 內容 */
+main{max-width:1040px;margin:-30px auto 0;padding:0 16px 20px;position:relative;z-index:2}
+.section{margin-top:28px}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.head h2{margin:0;font-size:21px;font-weight:800;color:var(--ink)}
+.head span{font-size:13px;color:var(--mute)}
+
+/* 第一次來 */
+.start{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 18px 18px;box-shadow:0 10px 24px -16px #1e1b4b55;display:flex;gap:14px;align-items:flex-start}
+.num{flex:none;width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#eef2ff,#ede9fe);color:var(--indigo);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}
+.step b{display:block;font-size:16px;color:var(--ink);margin-bottom:2px}
+.step p{margin:0;font-size:14.5px;color:var(--ink2)}
+
+/* 工具卡 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{--c:var(--indigo);position:relative;display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease,border-color .25s;box-shadow:0 10px 24px -18px #1e1b4b66}
+.card:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--c),transparent)}
+.card:hover{transform:translateY(-4px);box-shadow:0 22px 40px -20px #1e1b4b80;border-color:color-mix(in srgb,var(--c) 40%,#fff)}
+.ico{width:46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.ico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card h3{margin:0;font-size:17px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);padding:2px 9px;border-radius:999px}
+.card p{margin:0;font-size:14px;color:var(--mute);line-height:1.6}
+.go{margin-top:auto;padding-top:6px;font-size:13px;font-weight:700;color:var(--c);display:flex;align-items:center;gap:6px}
+.go svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.card:hover .go svg{transform:translateX(4px)}
+.feature .card{grid-column:span 1}
+.card.main{background:linear-gradient(160deg,#ffffff,#f5f3ff)}
+
+/* 其他 */
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.link{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;color:var(--ink2);transition:all .2s}
+.link:hover{border-color:var(--sky);color:var(--sky);transform:translateY(-2px)}
+.link svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 常見問題 */
+.faq{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 22px;box-shadow:0 10px 24px -18px #1e1b4b55}
+.faq details{border-top:1px solid var(--line);padding:14px 0}
 .faq details:first-child{border-top:0}
-.faq summary{cursor:pointer;font-weight:700;color:#1e293b;list-style:none}
+.faq summary{cursor:pointer;font-weight:700;color:var(--ink);list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15.5px}
 .faq summary::-webkit-details-marker{display:none}
-.faq details p{margin:6px 0 0;color:#475569;font-size:14.5px}
-.note{margin-top:22px;font-size:13px;color:var(--mute);background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 14px}
-footer{text-align:center;color:#94a3b8;font-size:12px;padding:22px 16px 28px}
+.faq summary:after{content:"+";font-size:22px;font-weight:300;color:var(--mute);transition:transform .25s}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq details p{margin:8px 0 0;color:var(--ink2);font-size:14.5px}
+
+.notice{margin-top:26px;display:flex;gap:12px;align-items:flex-start;background:#fffbeb;border:1px solid #fde68a;border-radius:16px;padding:14px 18px;font-size:14px;color:#92400e}
+.notice svg{flex:none;width:20px;height:20px;stroke:#d97706;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+
+footer{max-width:1040px;margin:0 auto;text-align:center;color:#94a3b8;font-size:12.5px;padding:30px 16px 34px}
+
+@media (max-width:640px){
+  .hero{padding:34px 18px 48px}
+  .card{padding:18px}
+  .grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Zhouyi Chemistry Studio</div>
+    <h1>周逸化學・學生入口</h1>
+    <p>這裡是給學生用的公開工具與說明，找到你要用的，點卡片就會在新分頁開啟。</p>
+    <span class="pill"><i></i>所有工具都可以直接開啟</span>
+  </div>
+</header>
+
 <main>
-<div class="eyebrow">Zhouyi Chemistry Studio</div>
-<h1>周逸化學・學生入口</h1>
-<p class="sub">這裡是給學生用的公開工具與說明。點卡片會在新分頁開啟。</p>
 
-<h2>第一次來先看這裡</h2>
-<ol class="steps">
-  <li><b>刷題從「口袋刷題」開始</b>用 Google 帳號登入，輸入老師給你的啟動碼，就能選題庫開始刷題。</li>
-  <li><b>段考解答怎麼領</b>到「段考考古題」找到你的學校、學年、學期與年級，解答用頁面上的索取表單領取。</li>
-  <li><b>索取解答要上傳作答照片</b>照片要是你自己作答完的那份考卷，而且和你申請的卷一致；不符合的申請會被退回。</li>
-  <li><b>打不開或沒有權限</b>先登出，再用老師給你的帳號登入；還是不行，就找老師。</li>
-</ol>
+  <section class="section">
+    <div class="head"><h2>第一次來先看這裡</h2><span>兩步就上手</span></div>
+    <div class="start">
+      <div class="step">
+        <div class="num">1</div>
+        <div><b>刷題從「口袋刷題」開始</b><p>用 Google 帳號登入，輸入老師給你的啟動碼，就能選題庫開始刷題。</p></div>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <div><b>段考解答怎麼領</b><p>到「段考考古題」找到你的學校、學年、學期與年級，解答用頁面上的索取表單領取。</p></div>
+      </div>
+    </div>
+  </section>
 
-<h2>學生工具 <small>每天用得到的</small></h2>
-<div class="grid">
-  <a class="card" href="https://zhouyihuaxue-wq.github.io/qbank/start/" target="_blank" rel="noopener" style="--c:#4ade80">
-    <b>口袋刷題 <i>學生入口</i></b>
-    <span>刷題、百題書櫃、錯題本、弱點分析都在這。只要記住這一個網址。</span>
-  </a>
-  <a class="card" href="https://zhouyihuaxue-wq.github.io/chem-exam/" target="_blank" rel="noopener" style="--c:#22d3ee">
-    <b>段考考古題</b>
-    <span>各校段考題目與解答下載，也在這裡索取解答。</span>
-  </a>
-  <a class="card" href="https://zhouyihuaxue-wq.github.io/chem-olympiad/" target="_blank" rel="noopener" style="--c:#a78bfa">
-    <b>化奧歷屆題</b>
-    <span>化學奧林匹亞初選歷屆原卷目錄，依年份找到要的卷。</span>
-  </a>
-  <a class="card" href="https://zhouyihuaxue-wq.github.io/qbank/chem-studio/" target="_blank" rel="noopener" style="--c:#f59e0b">
-    <b>化學實驗室</b>
-    <span>33 個互動化學實驗、456 種分子的 3D 與結構式，還有小測驗。</span>
-  </a>
-</div>
+  <section class="section">
+    <div class="head"><h2>學生工具</h2><span>每天用得到的</span></div>
+    <div class="grid">
+      <a class="card main feature" href="https://zhouyihuaxue-wq.github.io/qbank/start/" target="_blank" rel="noopener" style="--c:#16a34a">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18h3"/></svg></div>
+        <h3>口袋刷題 <span class="tag">學生入口</span></h3>
+        <p>刷題、百題書櫃、錯題本、弱點分析都在這。只要記住這一個網址。</p>
+        <span class="go">開始刷題 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="card" href="https://zhouyihuaxue-wq.github.io/chem-exam/" target="_blank" rel="noopener" style="--c:#0891b2">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></div>
+        <h3>段考考古題</h3>
+        <p>各校段考題目與解答下載，也在這裡索取解答。</p>
+        <span class="go">前往查看 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="card" href="https://zhouyihuaxue-wq.github.io/chem-olympiad/" target="_blank" rel="noopener" style="--c:#7c3aed">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M8 3h8M9 3v5l-4.5 8A3 3 0 0 0 7.1 21h9.8a3 3 0 0 0 2.6-5L15 8V3"/><path d="M7.5 15h9"/></svg></div>
+        <h3>化奧歷屆題</h3>
+        <p>化學奧林匹亞初選歷屆原卷目錄，依年份找到要的卷。</p>
+        <span class="go">前往查看 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="card" href="https://zhouyihuaxue-wq.github.io/qbank/chem-studio/" target="_blank" rel="noopener" style="--c:#d97706">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7.5 15h9"/></svg></div>
+        <h3>化學實驗室</h3>
+        <p>33 個互動化學實驗、456 種分子的 3D 與結構式，還有小測驗。</p>
+        <span class="go">前往查看 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </div>
+  </section>
 
-<h2>其他網站</h2>
-<div class="grid">
-  <a class="card" href="https://chouyi405140097.wordpress.com/" target="_blank" rel="noopener" style="--c:#60a5fa">
-    <b>官方網站</b>
-    <span>課程與最新資訊。</span>
-  </a>
-  <a class="card" href="https://firstquadrant.kaik.io/" target="_blank" rel="noopener" style="--c:#60a5fa">
-    <b>第一象限</b>
-    <span>第一象限教育官網。</span>
-  </a>
-</div>
+  <section class="section">
+    <div class="head"><h2>其他網站</h2></div>
+    <div class="links">
+      <a class="link" href="https://chouyi405140097.wordpress.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>官方網站</a>
+      <a class="link" href="https://firstquadrant.kaik.io/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>第一象限</a>
+    </div>
+  </section>
 
-<h2>常見問題</h2>
-<div class="faq">
-  <details open><summary>要從哪裡進去？</summary><p>只要記住「口袋刷題」這一個網址，刷題、百題、錯題本都在裡面。</p></details>
-  <details><summary>手機怎麼加到主畫面？</summary><p>用 Safari 開啟這一頁或口袋刷題，按分享，選「加入主畫面」，之後像 App 一樣一鍵開啟。</p></details>
-  <details><summary>題目或解答有錯怎麼辦？</summary><p>請告訴老師，附上卷名與題號，老師會處理修正。</p></details>
-  <details><summary>段考解答一直領不到？</summary><p>先確認學校、學年、學期與年級都選對，照片是你自己作答的那份考卷。還是不行，請找老師。</p></details>
-</div>
+  <section class="section">
+    <div class="head"><h2>常見問題</h2></div>
+    <div class="faq">
+      <details open><summary>要從哪裡進去？</summary><p>只要記住「口袋刷題」這一個網址，刷題、百題、錯題本都在裡面。</p></details>
+      <details><summary>手機怎麼加到主畫面？</summary><p>用 Safari 開啟這一頁或口袋刷題，按分享，選「加入主畫面」，之後像 App 一樣一鍵開啟。</p></details>
+      <details><summary>題目或解答有錯怎麼辦？</summary><p>請告訴老師，附上卷名與題號，老師會處理修正。</p></details>
+      <details><summary>段考解答一直領不到？</summary><p>先確認學校、學年、學期與年級都選對，照片是你自己作答的那份考卷。還是不行，請找老師。</p></details>
+    </div>
+  </section>
 
-<div class="note">學生帳號與啟動碼由老師發放，請不要把啟動碼或帳號轉給別人。</div>
+  <div class="notice">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+    <div>學生帳號與啟動碼由老師發放，請不要把啟動碼或帳號轉給別人。</div>
+  </div>
+
 </main>
+
 <footer>周逸化學・學生入口</footer>
+
 </body>
 </html>
