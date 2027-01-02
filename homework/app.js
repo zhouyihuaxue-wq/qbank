@@ -47,12 +47,7 @@ function showImages(root, pic) {
   root.querySelectorAll('.cut[data-s]').forEach(e => { const b = pic[e.dataset.s]; if (b) { e.style.setProperty('--s', `url("data:image/webp;base64,${b}")`); e.removeAttribute('data-s'); } });
   root.querySelectorAll('img[data-src]').forEach(im => { const b = pic[im.dataset.src.replace(/^x\//, '')]; im.alt = b ? '題目附圖' : '圖片載入失敗'; if (b) { im.src = 'data:image/webp;base64,' + b; im.removeAttribute('data-src'); } });
 }
-function order(q, id, seed) {   // 選項順序：同一份卷每次打開都一樣，不同人不一樣
-  const o = q.options.slice(); if (!q.mix || !seed) return o;
-  let x = seed; for (const c of id) x = (x * 31 + c.charCodeAt(0)) >>> 0;
-  for (let i = o.length - 1; i > 0; i--) { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; const j = Math.floor(x / 4294967296 * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
-  return o;
-}
+function order(q) { return q.options.slice(); }   // 選項照紙本順序，不打亂
 // ---------- 裁圖題（紙本 PDF 直接切成小塊，依螢幕寬度重排；資料由 tools/crop_books.py 產生） ----------
 /** list：[x, y, 寬, 高, 基線以下] 一小塊、null 換行、['f', 圖名, 寬] 整張圖；單位 pt。wide＝可用寬度 px */
 function cutHtml(list, size, strip, kind, wide) {
@@ -171,7 +166,7 @@ let agree = null;
 function rules(then) {   // 第一次作答前講清楚規則
   agree = then;
   view.innerHTML = `<section class="card gate"><h1>開始之前</h1><ul class="rules" style="margin-top:14px">
-    <li>題號和紙本百題一樣，但<b>選項順序每個人不同</b>，抄同學的代號沒有用。</li>
+    <li>題號和選項順序都和紙本百題一樣。</li>
     <li>每題選完答案，再選<b>把握度</b>。用猜的就老實選「用猜的」，不會扣分。</li>
     <li>不會的可以<b>跳過</b>，不算錯，之後再回來寫。</li>
     <li>按<b>送出答案</b>，馬上看對錯和詳解。成績只算<b>第一次的答案</b>，之後可以重練，但不改成績。</li>
@@ -214,7 +209,7 @@ async function question(again) {
       if (location.hash === '#q') view.innerHTML = `<p class="empty">${esc(e.message)}<br><br><button class="btn" data-act="retry">再試一次</button></p>`; return;
     }
     if (run !== R || R.ids[R.i] !== id || location.hash !== '#q') return;   // 載入途中已離開或換題
-    R.cur = { id, q, lv, at, score, ops: order(q, id, seed), p: [], c: -1, ch: 0, res: null }; watch.ms = watch.from = 0;
+    R.cur = { id, q, lv, at, score, ops: order(q), p: [], c: -1, ch: 0, res: null }; watch.ms = watch.from = 0;
   }
   back(id); draw(); scrollTo(0, 0); if (R.cur.res) return;
   clock(true); watchOn(!document.hidden);
@@ -227,9 +222,9 @@ function draw() {
   const g = run.book && progress(run.book, home.at), at = g ? g.n / g.all * 100 : run.i / run.ids.length * 100, was = g && res && score ? (g.n - 1) / g.all * 100 : at;   // 批改完，進度條從原本的位置往前長
   view.innerHTML = `<div class="qtop"><div><button class="link" data-act="${g ? 'toBook' : 'quit'}" aria-label="離開作答">‹ ${g ? '題號表' : '離開'}</button><b>${g ? `第 ${num(id)} 題` : `第 ${run.i + 1}／${run.ids.length} 題`}</b><span>${esc(run.name)}</span><strong>${g ? `${g.n}／${g.all}` : ''}</strong></div><div class="prog fat" role="progressbar" aria-valuenow="${Math.round(at)}" aria-valuemin="0" aria-valuemax="100"><b style="width:${at}%;--from:${was}%"></b></div></div>
     <article class="card test" style="${esc(mark())}"><div class="qmeta"><b>${esc(q.type)}</b><span>${esc(bookName(id))}</span><span>${no(id)}</span>${q.at ? `<span>紙本：${esc(q.at)}</span>` : ''}${score ? '' : '<span>重練，不改成績</span>'}${favBox(id)}</div>
-    ${qHtml(q, res ? q.options : ops, { relabel: q.mix && !res, pressed: k => p.includes(k), mark: res && (k => { const m = p.includes(k), a = res.ans.includes(k); return { cls: a ? 'ok' : m ? 'no' : '', note: a ? (m ? '答對' : q.type === '單選' ? '正解' : '漏選') : m ? '不該選' : '' }; }) })}
+    ${qHtml(q, res ? q.options : ops, { relabel: false, pressed: k => p.includes(k), mark: res && (k => { const m = p.includes(k), a = res.ans.includes(k); return { cls: a ? 'ok' : m ? 'no' : '', note: a ? (m ? '答對' : q.type === '單選' ? '正解' : '漏選') : m ? '不該選' : '' }; }) })}
     ${!res && need(q) ? `<details class="aw"><summary>常用原子量</summary><p>${AW}</p></details>` : ''}<div class="conf" id="conf" hidden></div>
-    <div id="res">${res ? `<div class="res"><p class="verdict ${res.right ? 'ok' : 'no'}" role="status">${res.right ? '答對了' : `答錯了，正解是 ${esc(res.ans)}`}</p>${res.right ? '' : whyHtml(res.c)}${q.mix ? '<p class="hint" style="margin-top:12px">選項已排回紙本順序，和詳解的代號一致。</p>' : ''}<div class="sol">${sol ? solHtml(sol) : `<p class="empty">${esc(err || '載入詳解中…')}${err ? '<br><br><button class="btn" data-act="solAgain">再試一次</button>' : ''}</p>`}</div></div>` : ''}</div></article><div class="bar" id="qbar"></div>`;
+    <div id="res">${res ? `<div class="res"><p class="verdict ${res.right ? 'ok' : 'no'}" role="status">${res.right ? '答對了' : `答錯了，正解是 ${esc(res.ans)}`}</p>${res.right ? '' : whyHtml(res.c)}<div class="sol">${sol ? solHtml(sol) : `<p class="empty">${esc(err || '載入詳解中…')}${err ? '<br><br><button class="btn" data-act="solAgain">再試一次</button>' : ''}</p>`}</div></div>` : ''}</div></article><div class="bar" id="qbar"></div>`;
   showImages(view, { ...q.pic, ...(sol ? sol.pic : {}) }); bar();
 }
 function bar() {
@@ -245,7 +240,7 @@ function choose(k) {
   if (had && had !== x.p.join('') && (x.q.type === '單選' || x.c >= 0)) x.ch++;
   if (!x.p.length) x.c = -1; bar();
 }
-const keyPick = L => { const x = run && run.cur; if (!x) return; const o = x.q.mix ? x.ops['ABCDEFGHIJ'.indexOf(L)] : x.ops.find(o => o[0] === L); if (o) choose(o[0]); };
+const keyPick = L => { const x = run && run.cur; if (!x) return; const o = x.ops.find(o => o[0] === L); if (o) choose(o[0]); };
 async function submit(b) {
   const R = run, x = R.cur; if (x.res || x.busy || !x.p.length || (x.score && x.c < 0)) return;
   watchOn(false); clock(false); x.busy = true; view.querySelectorAll('.op,.chip,#qbar button').forEach(e => { e.disabled = true; }); b.textContent = '批改中…';
@@ -303,7 +298,7 @@ async function see(i, redo) {
   try { q = await unseal(x.id, 'q', x.key); if (show) s = await unseal(x.id, 's', x.sol); } catch (e) { box.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
   cur.i = i; cur.redo = redo ? { q, p: [] } : null;
   const head = `<div class="qmeta" style="border-top:1px solid var(--line);padding-top:14px"><b class="qn">第 ${num(x.id)} 題</b><b>${esc(q.type)}</b><span class="tagx ${{ ok: 'ok', fix: 'ok', no: 'bad' }[stOf(x)]}">${!ok && !x.f && !mine ? '空白' : stText[stOf(x)]}</span>${mine ? `<span>${CONF[conf]}</span>` : ''}<span>花了 ${secs(sec)}</span>${ch ? `<span>改過 ${ch} 次</span>` : ''}${show ? `<span>${esc(x.tag)}</span>` : ''}${cur.me ? favBox(x.id) : ''}</div>`;
-  if (redo) box.innerHTML = head + qHtml(q, order(q, x.id, Math.floor(Math.random() * 1e9) + 1), { relabel: q.mix, pressed: () => false }) + '<p id="rmsg" class="hint" role="status" style="margin:12px 0 0"></p><div class="tools" style="margin-top:10px"><button class="btn pri" data-act="fix" disabled>送出訂正</button><button class="btn" data-act="see" data-i="' + i + '">再看詳解</button></div>';
+  if (redo) box.innerHTML = head + qHtml(q, order(q), { pressed: () => false }) + '<p id="rmsg" class="hint" role="status" style="margin:12px 0 0"></p><div class="tools" style="margin-top:10px"><button class="btn pri" data-act="fix" disabled>送出訂正</button><button class="btn" data-act="see" data-i="' + i + '">再看詳解</button></div>';
   else box.innerHTML = `${head}
     ${qHtml(q, q.options, { mark: k => { const m = mine.includes(k), a = show && x.ans.includes(k); return { cls: a ? 'ok' : m ? 'no' : '', note: a ? (m ? '選對' : '正解') : m ? (show ? '不該選' : '你選的') : '' }; } })}
     ${ok ? '' : cur.me ? `<div class="why"><p>這題為什麼錯？</p><div class="chips">${chips('cause', CAUSES.map((t, n) => [n, t]), v => v === x.c)}</div></div>` : x.c >= 0 ? `<p class="hint" style="margin:12px 0 0">學生標的錯因：${CAUSES[x.c]}</p>` : ''}
