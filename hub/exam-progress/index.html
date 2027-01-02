@@ -25,17 +25,17 @@ h1 span{display:inline-block;animation:wob 3s ease-in-out infinite}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin:6px 0 12px}
 .legend span{padding:4px 12px 4px 8px;border-radius:999px;background:#ffffff10;border:1px solid #ffffff1f;display:inline-flex;align-items:center;gap:6px}
 .legend i{display:inline-block;width:18px;height:18px;border-radius:7px}
-.wrap{overflow-x:auto;border:2px solid #ffffff1f;border-radius:22px;background:#ffffff08;padding:6px;box-shadow:0 18px 50px -20px #000a}
-table{border-collapse:separate;border-spacing:3px;font-size:12.5px;min-width:100%}
-th,td{padding:4px 5px;text-align:center;white-space:nowrap}
+.wrap{overflow:hidden;border:2px solid #ffffff1f;border-radius:18px;background:#ffffff08;padding:4px;box-shadow:0 18px 50px -20px #000a}
+table{border-collapse:separate;border-spacing:2px;font-size:12px;width:100%;table-layout:fixed}
+th,td{padding:3px 1px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 thead th{color:var(--mute);font-weight:600}
 th.ch{color:#2b2350;font-size:13px;font-weight:800;border-radius:12px;padding:6px 8px}
 th.ch.b0{background:#fbcfe8}th.ch.b1{background:#bae6fd}th.ch.b2{background:#fde68a}th.ch.b3{background:#bbf7d0}
-th.sec{font-size:11.5px;line-height:1.25;white-space:normal;min-width:60px;max-width:76px;vertical-align:bottom}
-th.sec b{display:block;color:var(--ink);font-size:12.5px}
-td.sch,th.sch{position:sticky;left:0;z-index:2;background:#151b34;text-align:left;font-weight:800;min-width:84px;padding:4px 12px;border-radius:12px}
+th.sec{font-size:11px;line-height:1.2;white-space:nowrap;vertical-align:bottom;padding:4px 0 6px;height:150px;writing-mode:vertical-rl;text-align:left}
+th.sec b{display:block;color:var(--ink);font-size:11px;margin-bottom:2px}
+td.sch,th.sch{position:sticky;left:0;z-index:2;background:#151b34;text-align:left;font-weight:800;padding:4px 6px;border-radius:10px;font-size:12.5px;width:66px}
 td.sch:before{content:"🏫 ";font-weight:400}
-td.c{height:36px;min-width:54px;border-radius:11px;background:#ffffff0a;transition:transform .15s}
+td.c{height:30px;border-radius:8px;background:#ffffff0a;transition:transform .15s}
 td.c.e1,td.c.e2,td.c.e3,td.c.e12,td.c.e13,td.c.e23,td.c.e123{cursor:default;box-shadow:0 3px 10px -4px #0008}
 td.c.e1{background:var(--c1)}td.c.e2{background:var(--c2)}td.c.e3{background:var(--c3)}
 td.c.e12{background:repeating-linear-gradient(135deg,var(--c1) 0 8px,var(--c2) 8px 16px)}
@@ -43,8 +43,8 @@ td.c.e13{background:repeating-linear-gradient(135deg,var(--c1) 0 8px,var(--c3) 8
 td.c.e23{background:repeating-linear-gradient(135deg,var(--c2) 0 8px,var(--c3) 8px 16px)}
 td.c.e123{background:repeating-linear-gradient(135deg,var(--c1) 0 6px,var(--c2) 6px 12px,var(--c3) 12px 18px)}
 td.c[class*=" e"]:hover{transform:scale(1.18);z-index:3;position:relative}
-td.p{text-align:left;white-space:normal;min-width:160px;font-size:12.5px;padding:4px 10px;font-weight:700;color:#fde68a}
-td.r{text-align:left;white-space:normal;min-width:200px;max-width:300px;color:#fbcfe8;font-size:12px;padding:4px 10px}
+td.p{text-align:left;white-space:normal;font-size:11.5px;line-height:1.35;padding:3px 6px;font-weight:700;color:#fde68a;width:120px}
+td.r{text-align:left;white-space:normal;color:#fbcfe8;font-size:11px;line-height:1.35;padding:3px 6px;width:150px}
 tr.unk td{color:var(--mute)}
 h2{font-size:22px;margin:30px 0 4px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
@@ -57,6 +57,8 @@ h2{font-size:22px;margin:30px 0 4px}
 .rg small{display:block;opacity:.75}
 .foot{margin-top:22px;color:var(--mute);font-size:12.5px;line-height:1.7}
 .foot b{color:var(--ink)}
+th.p-h,th.r-h{color:var(--mute);font-weight:600;font-size:12px}
+@media (max-width:700px){.wrap{overflow-x:auto}table{width:auto;min-width:100%;table-layout:auto}th.sec{height:120px}}
 </style>
 </head>
 <body>
@@ -94,9 +96,9 @@ const NUM={'一':1,'二':2,'三':3};
 function render(){
  const g=cur,C=cols(g),keys=C.map(c=>c.key),nm={};C.forEach(c=>nm[c.key]=c.bk+' '+c.ch+'-'+(c.i+1)+' '+c.n);
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
- let h='<thead><tr><th class="sch" rowspan="2">學校</th><th rowspan="2" style="min-width:170px">目前進度</th>';
+ let h='<thead><tr><th class="sch" rowspan="2">學校</th><th rowspan="2" class="p-h">目前進度</th>';
  let bi=0;for(const bk of GB[g])for(const [cn,secs] of SEC[bk])h+=`<th class="ch b${(bi++)%4}" colspan="${secs.length}">${esc(BN[bk])}｜第${esc(cn)}</th>`;
- h+='<th rowspan="2" style="min-width:200px">備註</th></tr><tr>';
+ h+='<th rowspan="2" class="r-h">備註</th></tr><tr>';
  C.forEach(c=>h+=`<th class="sec"><b>${c.ch}-${c.i+1}</b>${esc(c.n)}</th>`);
  h+='</tr></thead><tbody>';
  const D=DATA[T][g];
