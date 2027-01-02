@@ -13,6 +13,7 @@ var HEAD = {
   '老師': ['Gmail（列在這裡的帳號可以派作業、看全部成績）'],
   '題目（勿改）': ['題號', '冊', '題型序', '單複選', '答案', '選項數', '難度', '最短秒數', '參考秒數', '能力', '出處', '關'],
   '收藏（勿改）': ['帳號 ID', '姓名', '內容'],
+  '看不懂': ['題號', '姓名', '補習班', '年級', '類別', '留言', '時間', '狀態', '帳號 ID'],
   '金鑰（勿改）': ['主金鑰']
 };
 var GRADES = ['高一', '高二', '高三'];
@@ -21,6 +22,7 @@ var CAUSES = 8;               // 錯因選項數，與 app.js 的 CAUSES 一致
 var ABILITY = ['觀念理解', '性質記憶', '計算', '圖表判讀', '實驗', '閱讀情境', '跨章整合'];   // 與 books.json 一致
 var BOOKS = { a1: '高一 CH1', a2: '高一 CH2', a3: '高一 CH3', a4: '高一 CH4', b1: '選化1 CH1', b2: '選化1 CH2', b3: '選化1 CH3', c1: '選化2 CH1', c2: '選化2 CH2', c3: '選化2 CH3', d1: '選化3 CH1', d2: '選化3 CH2', e1: '選化4 CH1', e2: '選化4 CH2', f1: '選化5 CH1', f2: '選化5 CH2' };   // 成績分頁用的簡稱；加新冊時一起加
 var CLEAR_AFTER = 2, FOLD_MAX = 20, FOLD_LEN = 12;   // 錯題連續答對幾次移出；資料夾上限（與 book.js 一致）
+var ASK = ['看不懂詳解', '題目或答案可能有錯'], ASK_DAY = 10, ASK_LEN = 100;   // 「我還是不懂」：類別、每人每天幾題、留言字數（與 app.js 一致）
 var PRACTICE_URL = 'https://script.google.com/macros/s/AKfycbwJKob9L_-y_3hWQxrmA27yCbh029CdCOQYt7ztZl694O-U19Ppuv5E-3oAEQpWKq20/exec';   // 口袋刷題的伺服器：啟動碼只有那邊一套（Eason 2026-12-26），一組碼兩站同一冊一起開
 var VOLUME = { '必修': 'a', '選I': 'b', '選II': 'c', '選III': 'd', '選IV': 'e', '選V': 'f' };   // 口袋刷題的冊 → 本站代號的第一個字
 var BANK_URL = 'https://zhouyihuaxue-wq.github.io/qbank/homework/bank.txt';
@@ -181,7 +183,7 @@ function home_(me) {
   if (!p) return o;
   var rows = of_(attempts_(), me.s); o.open = open_(me, p); delete p.books;
   o.goals = goals_().filter(function (g) { return g.open && mine_(g, p); });
-  o.at = rows.map(brief_); o.weak = analyse_(done_(rows), bank_()); o.fav = favs_(me.s).d;
+  o.at = rows.map(brief_); o.weak = analyse_(done_(rows), bank_()); o.fav = favs_(me.s).d; o.ask = myAsks_(me.s);
   return o;
 }
 function wrote_(d) { return d.a ? d.q.filter(function (id) { return d.a[id] && d.a[id][0]; }) : []; }   // 有作答的題（空白＝跳過）
@@ -357,12 +359,41 @@ function cause_(me, q) {   // 學生自己標錯因，之後可以改
   });
   return { ok: true };
 }
-var STUDENT = { home: home_, profile: profile_, start: start_, check: check_, result: result_, cause: cause_, fix: fix_, keys: keys_, fav: fav_ };
+// ---------- 我還是不懂：一人一題一列；狀態＝待處理、已處理、收回 ----------
+function asks_() { return tab_('看不懂') ? rows_('看不懂') : []; }
+function myAsks_(sub) {   // {題號: [類別, 留言, 老師處理了沒]}
+  var o = {}; asks_().forEach(function (r) { if (r[8] === sub && r[7] !== '收回') o[r[0]] = [Math.max(0, ASK.indexOf(r[4])), r[5], r[7] === '已處理' ? 1 : 0]; }); return o;
+}
+function ask_(me, q) {   // k：類別；-1＝收回。寫過的題才能問
+  var p = need_(me), k = Number(q.k), note = text_(q.t, ASK_LEN); if (k !== -1 && !ASK[k]) throw err_('bad_action');
+  return locked_(function () {
+    var r = find_(q.id, me.s); if (wrote_(data_(r)).indexOf(q.q) < 0) throw err_('bad_action');
+    var ss = SpreadsheetApp.getActiveSpreadsheet(), h = HEAD['看不懂'];
+    if (!tab_('看不懂')) { var s = ss.insertSheet('看不懂', ss.getNumSheets()); s.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold'); s.setFrozenRows(1); }
+    var rows = asks_(), now = stamp_(Date.now()), i = -1, n = 0;
+    rows.forEach(function (x, j) { if (x[8] !== me.s) return; if (x[0] === q.q) i = j; else if (x[6].slice(0, 10) === now.slice(0, 10)) n++; });
+    if (k < 0) { if (i >= 0) tab_('看不懂').getRange(i + 2, 8).setValue('收回'); return { ok: true, ask: myAsks_(me.s) }; }
+    if (n >= ASK_DAY && !(i >= 0 && rows[i][6].slice(0, 10) === now.slice(0, 10))) throw err_('ask_max');   // 收回的也算，免得反覆送
+    var row = [q.q, p.name, p.cram, p.grade, ASK[k], note, now, '待處理', me.s];
+    if (i < 0) add_('看不懂', row); else tab_('看不懂').getRange(i + 2, 1, 1, h.length).setNumberFormat('@').setValues([row]);
+    return { ok: true, ask: myAsks_(me.s) };
+  });
+}
+/** 錯題本輸出用：自己寫過的題才給詳解金鑰和答案，沒寫過的只給題目 */
+function sheet_(me, q) {
+  var open = open_(me, need_(me)), bank = bank_(), ids = (Array.isArray(q.ids) ? q.ids : []).slice(0, 60).filter(function (id) { return Object.prototype.hasOwnProperty.call(bank, id) && open.indexOf(bank[id].book) >= 0; });
+  var lv = {}, did = {}, o = {}; ids.forEach(function (id) { lv[bank[id].book + '-' + ('00' + bank[id].from).slice(-3)] = 1; });
+  done_(of_(attempts_(), me.s)).forEach(function (r) { if (lv[r[S.aid]]) wrote_(data_(r)).forEach(function (id) { did[id] = 1; }); });
+  ids.forEach(function (id) { o[id] = did[id] ? [key_('q', id), key_('s', id), bank[id].ans] : [key_('q', id)]; });
+  return { ok: true, q: o };
+}
+var STUDENT = { ask: ask_, sheet: sheet_, home: home_, profile: profile_, start: start_, check: check_, result: result_, cause: cause_, fix: fix_, keys: keys_, fav: fav_ };
 
 // ---------- 老師 ----------
 function tHome_() {
   var rows = attempts_(true), stu = rows_('學生').filter(function (r) { return r[8]; });
-  return { ok: true, goals: goals_().reverse(), students: stu.map(function (s) {
+  var todo = {}; asks_().forEach(function (r) { if (r[7] === '待處理') todo[r[0]] = 1; });
+  return { ok: true, asks: Object.keys(todo).length, goals: goals_().reverse(), students: stu.map(function (s) {
     var mine = of_(rows, s[8]), ok = done_(mine), o = { sub: s[8], name: s[1], school: s[2], grade: s[3], cram: s[4], off: !!s[5], q: {}, doing: mine.some(function (r) { return r[S.state] === '作答中'; }), n: 0, right: 0, left: 0, min: 0, flag: 0, last: '' };
     ok.forEach(function (r) { var k = r[S.aid].split('-')[0]; o.q[k] = (o.q[k] || []).concat(wrote_(r.d).map(num_)); o.n += +r[S.n]; o.right += +r[S.right]; o.left += +r[S.left]; o.min += +r[S.min]; if (r[S.flag]) o.flag++; if (r[S.end] > o.last) o.last = r[S.end]; });
     return o;
@@ -404,4 +435,18 @@ function tRedo_(me, q) {   // 退回重寫：原本的紀錄保留，但不算�
   locked_(function () { var r = find_(q.id); if (r[S.state] === '退回') return; r[S.state] = '退回'; save_(r); });
   return { ok: true };
 }
-var TEACHER = { tHome: tHome_, tNew: tNew_, tState: tState_, tBook: tBook_, tStu: tStu_, tView: tView_, tRedo: tRedo_ };
+function tAsk_() {   // 依題號彙整，問的人最多的在前面；同一題只要還有一個沒處理，就算待處理
+  var bank = bank_(), by = {};
+  asks_().forEach(function (r) {
+    var b = bank[r[0]]; if (!b || r[7] === '收回') return;
+    var x = by[r[0]] || (by[r[0]] = { id: r[0], tag: b.tag, ans: b.ans, key: key_('q', r[0]), sol: key_('s', r[0]), todo: 0, last: '', who: [] });
+    if (r[7] !== '已處理') x.todo++; if (r[6] > x.last) x.last = r[6];
+    x.who.push({ sub: r[8], name: r[1], cram: r[2], grade: r[3], k: Math.max(0, ASK.indexOf(r[4])), t: r[5], at: r[6], done: r[7] === '已處理' });
+  });
+  return { ok: true, list: Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.todo - a.todo || (a.last < b.last ? 1 : -1); }).slice(0, 200) };
+}
+function tAskDone_(me, q) {   // 整題標成已處理，或改回待處理
+  locked_(function () { asks_().forEach(function (r, i) { if (r[0] === q.q && r[7] !== '收回') tab_('看不懂').getRange(i + 2, 8).setValue(q.done ? '已處理' : '待處理'); }); });
+  return tAsk_();
+}
+var TEACHER = { tAsk: tAsk_, tAskDone: tAskDone_, tHome: tHome_, tNew: tNew_, tState: tState_, tBook: tBook_, tStu: tStu_, tView: tView_, tRedo: tRedo_ };

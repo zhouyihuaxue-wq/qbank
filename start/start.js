@@ -1,7 +1,7 @@
 // 口袋系列的登入與「我的資料」頁；teacher/ 也用這支當老師的登入頁。登入一次兩站通用；把兩站的錯題與答對率依百題的 16 章合在一起。題目內容不在這裡，點題號回原本那一站重做
 'use strict';
 const $ = s => document.querySelector(s), view = $('#view');
-const CRAMS = ['游濤', '未來領袖', '山熊', '哲人', '大學門', '線上班'], GRADES = ['高一', '高二', '高三'], CONSENT = '20261227a';   // 補習班與兩站的 Code.gs 一致
+const CRAMS = ['游濤', '未來領袖', '山熊', '哲人', '大學門', '線上班'], GRADES = ['高一', '高二', '高三'], CONSENT = '20270103a';   // 補習班與兩站的 Code.gs 一致
 const ZONE = { 必修: '必修化學', 選I: '選化1', 選II: '選化2', 選III: '選化3', 選IV: '選化4', 選V: '選化5', 化奧: '化奧初選', 學測模: '學測模考', 分科模: '分科模考' };
 const to = (/^(homework|practice)\/(#.*)?$/.exec(new URL(location.href).searchParams.get('to') || '') || [''])[0];   // 登入後要回去的頁面，只接受這兩站
 const TEACH = /\/teacher\/$/.test(location.pathname);   // 老師入口：獨立網址，學生頁面不放連結（Eason 2026-12-27）
@@ -16,7 +16,7 @@ const day = ms => new Date(ms).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei'
 const inApp = () => { const u = navigator.userAgent; return /\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|; wv\)/i.test(u) || (/iPhone|iPad|iPod/.test(u) && !/Safari\//.test(u)); };
 const privacy = `<details class="priv"><summary>我們會記錄什麼？（個人資料告知）</summary><ul>
   <li><b>蒐集者</b>：周逸化學。</li><li><b>目的</b>：保存練習紀錄、批改回家作業、分析弱點，讓老師了解學習狀況。</li>
-  <li><b>項目</b>：Gmail、姓名、學校、年級、補習班；每題的答案、對錯、錯題與收藏、把握度、花費時間、你自己標的錯因；在百題炸裂還會記改答案次數、作答中離開畫面的次數與時間。</li>
+  <li><b>項目</b>：Gmail、姓名、學校、年級、補習班；每題的答案、對錯、錯題與收藏、把握度、花費時間、你自己標的錯因；在百題炸裂還會記改答案次數、作答中離開畫面的次數與時間，以及你按「我還是不懂」時選的類別和留言。</li>
   <li><b>兩站共用</b>：百題炸裂和口袋刷題用同一份基本資料，老師看得到你在兩站的紀錄。</li>
   <li><b>自動提醒</b>：系統會依時間和答案規律提醒老師留意，由老師判斷，不會自動處罰。</li>
   <li><b>期間與方式</b>：從你登入起，到你請老師刪除，或停用滿一年由老師清除為止；存在老師的 Google 試算表，只有授課團隊看得到，不公開、不提供給其他人。</li>

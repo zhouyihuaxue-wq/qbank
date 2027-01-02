@@ -234,3 +234,15 @@ main a:not([class]){color:var(--accent)}
 @media (hover:hover){.shelf .book:hover{transform:translateY(-4px) rotate(0) scale(1.03);animation:bob .5s ease}}
 @keyframes bob{0%,100%{translate:0 0}40%{translate:0 -4px}70%{translate:0 1px}}
 .shelf>h2::after{content:" ✿";color:#e6a5b0}
+/* 我還是不懂 */
+.ask{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.ask p{margin:0 0 8px}.ask .tools{margin:0}
+.ask input{display:block;width:100%;min-height:44px;margin:10px 0 8px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);user-select:text;-webkit-user-select:text}
+/* 輸出 PDF：螢幕上縮小預覽，列印時是 A4；一律白底 */
+.sheet{--surface:#fff;--ink:#111;--muted:#555;--line:#ccc;--accent:#0f6e74;--soft:#eef6f6;--bg:#fff;color-scheme:light;zoom:var(--z);padding:0;background:#fff;color:#111;pointer-events:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet h1{font-size:22px}.sheet .ph{margin:0 0 8px;font-size:13px;color:#555}.sheet .pa{margin:0 0 6px;font-weight:700}
+.pq{position:relative;padding:12px 10px;border-top:1px solid #ccc;break-inside:avoid}
+.pq .ops{gap:2px;margin-top:6px}.pq .op{min-height:0;padding:3px 0;border:0;background:none;color:#111}.pq .op .k{width:24px;height:24px;line-height:22px;font-size:13px}.pq .stem{font-size:16px}
+.sheet .cut i,.sheet .stem .fig,.sheet .sol .fig,.sheet .op .fig,.sheet .full img{filter:none;mix-blend-mode:normal;background-color:transparent}.sheet .full small{display:none}.sheet .cut{overflow:visible}
+.wm{position:absolute;inset:0;overflow:hidden;display:flex;flex-wrap:wrap;align-content:flex-start}.wm span{flex:none;width:226px;height:96px;padding-top:26px;text-align:center;font-size:15px;line-height:1.4;color:#7a8f94;opacity:.28;transform:rotate(-18deg)}
+@page{size:A4;margin:14mm}
+@media print{body{background:#fff!important}.noprint,.hop,.top,.tbar,#toast{display:none!important}main{max-width:none;margin:0;padding:0}.sheet{zoom:1}.sheet .brk{break-before:page}*{animation:none!important}}
