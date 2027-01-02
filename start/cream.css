@@ -1,0 +1,35 @@
+/* 口袋系列入口：和學生入口 student/ 同一種風格（米白底、白卡、墨綠按鈕、會動的化學圖）。只有 start/ 載入，放在最後 */
+:root.cream{color-scheme:light;--bg:#f4f3ef;--surface:#fff;--ink:#16211f;--muted:#5d6966;--line:#e3e1da;--accent:#08705f;--soft:#dcf1ec;--on:#fff;--ok:#23713f;--ok-soft:#e2f3e8;--bad:#c23b2c;--bad-soft:#fce8e5;--fix:#7a5600;--fix-line:#e0a800;--fix-soft:#ffeeb0;--star:#b87a00;--display:var(--body);--r:22px;--lift:0 2px 0 #dedcd5}
+.cream body{background:var(--bg)}.cream main{max-width:860px;padding-top:clamp(28px,5vw,52px)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:828px;margin:18px auto 0;padding:7px 8px 7px 24px;background:#fff;border-radius:40px;box-shadow:0 1px 0 #dedcd5}
+.logo{font-weight:900;font-size:18px;color:inherit;text-decoration:none;white-space:nowrap;padding:6px 0}
+.head nav{width:auto;justify-content:flex-end}.head nav a{display:flex;align-items:center;min-height:42px;padding:0 18px;border-radius:30px;font-size:15px;font-weight:500;color:#4b5654}.head nav a[aria-current]{background:var(--bg);color:var(--ink);font-weight:700}@media (hover:hover){.head nav a:hover{color:var(--ink)}}
+.cream h1{font-weight:900;font-size:clamp(32px,5vw,46px);line-height:1.22}.cream h1+.lede{font-size:17px;margin:8px 0 28px}
+.cream .card{border:0;padding:22px 24px;margin-bottom:16px}.cream .card h2{font-size:20px;font-weight:900}
+.cream .btn{border-radius:30px}.cream .btn.pri,.site .go{background:#0b8573;border-color:#0b8573;color:#fff;box-shadow:0 4px 0 #075f52!important;transition:transform .12s,box-shadow .12s}
+.cream .btn.pri:active:not(:disabled){transform:translateY(4px);box-shadow:none!important}
+.cream .prog{background:#eceae3}.cream input:not([type=checkbox]),.cream select{border-radius:14px}
+.cream .goal{border-left:0}
+/* 兩張練習卡 */
+.cream .sites{grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:16px}
+.cream .site,.cream .site.boom{min-height:280px;padding:24px;border-radius:26px;background:#fff;color:var(--ink);box-shadow:0 18px 34px -22px #16211f40,0 0 0 1px #16211f0a}
+.cream .site h2{font:900 24px/1.3 var(--body)}.cream .site p,.cream .site .big span{color:var(--muted)}
+.cream .site .big{padding-top:0}.cream .site .big b{font:900 44px/1.1 var(--body);font-variant-numeric:tabular-nums}.cream .site .sub{font-size:14px;margin:2px 0 16px}
+.cream .site .go{min-height:50px;border-radius:30px;font-size:17px}@media (hover:hover){.site:hover .go{transform:translateY(2px);box-shadow:0 2px 0 #075f52!important}}
+.site>svg{position:absolute;right:14px;top:20px;width:min(44%,190px);stroke-linecap:round;stroke-linejoin:round;overflow:visible;animation:bob 5s infinite ease-in-out alternate}
+.cream .site.off{background:none;color:#55605d;filter:none;box-shadow:none;outline:1.5px dashed #cfccc3;outline-offset:-1.5px}.cream .site.off *{color:#55605d}
+.site.off>svg{position:static;width:130px;margin:auto;animation:none}.site.off>h2{order:1}.site.off>p{order:2}
+.soonTag{order:3;align-self:flex-start;margin-top:12px;padding:3px 12px;border-radius:20px;background:#e6e4dd;font-size:13px;font-weight:700}
+/* 登入頁上方的三張題卡 */
+.deck{display:flex;justify-content:center;margin:0 0 30px}.deck div{flex:0 0 clamp(96px,26vw,136px);margin-inline:-6px;transform:rotate(-6deg) translateY(10px);animation:deal .7s backwards cubic-bezier(.2,.9,.3,1.15)}.deck div:nth-child(2){transform:none;z-index:1;animation-delay:.1s}.deck div:nth-child(3){transform:rotate(6deg) translateY(10px);animation-delay:.2s}
+.deck i{display:block;padding:20px 14px;background:#fff;border-radius:20px;box-shadow:0 18px 34px -18px #16211f40,0 0 0 1px #16211f0a;animation:bob 5s infinite ease-in-out alternate}.deck div:nth-child(2) i{animation-delay:-2s}.deck svg{display:block;width:100%;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.cream .gate{max-width:520px;margin-inline:auto;padding:30px}.cream .gate h1{font-size:32px}.cream .gate h1+.lede{margin-bottom:22px}
+@keyframes deal{from{opacity:0;transform:translateY(70px) rotate(0)}}
+@keyframes bob{from{transform:translateY(-4px)}to{transform:translateY(5px)}}
+.pi{transform-origin:60px 48px;animation:orbit 7s linear infinite}@keyframes orbit{to{transform:rotate(360deg)}}
+.top{animation:push 3.2s infinite ease-in-out alternate}@keyframes push{from{transform:translateY(20px)}to{transform:translateY(0)}}
+.gas{transform-origin:60px 86px;animation:fillup 3.2s infinite ease-in-out alternate}@keyframes fillup{from{transform:scaleY(.6)}to{transform:scaleY(1)}}
+.m{animation:push2 3.2s infinite ease-in-out alternate}@keyframes push2{from{transform:translateY(var(--d))}to{transform:none}}.m circle{animation:jig .5s infinite alternate ease-in-out}.m:nth-child(even) circle{animation-duration:.37s}@keyframes jig{from{transform:translate(-4px,2px)}to{transform:translate(4px,-3px)}}
+
+@media (max-width:640px){.head{margin:12px 16px 0;padding-left:18px}.head nav a{padding:0 13px}.cream .sites{grid-template-columns:1fr;gap:12px}.cream .site.boom{min-height:250px;padding:20px}.cream .site.off{min-height:0;padding:16px 18px;display:grid;grid-template-columns:54px 1fr auto;gap:0 14px;align-items:center}.site.off>svg{width:54px;margin:0;grid-row:1/3}.site.off>h2,.site.off>p{grid-column:2}.cream .site.off h2{font-size:20px}.soonTag{grid-column:3;grid-row:1/3;align-self:center;margin:0}.cream .card{padding:18px}.cream .gate{padding:22px}}
+@media (prefers-reduced-motion:reduce){.cream *{animation:none!important}}
