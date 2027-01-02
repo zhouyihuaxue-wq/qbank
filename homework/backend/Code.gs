@@ -18,10 +18,10 @@ var HEAD = {
 };
 var GRADES = ['高一', '高二', '高三'];
 var CRAMS = ['游濤', '未來領袖', '山熊', '哲人', '大學門', '線上班'];   // 與 app.js 的 CRAMS 一致
-var CAUSES = 8;               // 錯因選項數，與 app.js 的 CAUSES 一致
+var CAUSES = 8, GUESS = 7;               // 錯因選項數，與 app.js 的 CAUSES 一致
 var ABILITY = ['觀念理解', '性質記憶', '計算', '圖表判讀', '實驗', '閱讀情境', '跨章整合'];   // 與 books.json 一致
 var BOOKS = { a1: '高一 CH1', a2: '高一 CH2', a3: '高一 CH3', a4: '高一 CH4', b1: '選化1 CH1', b2: '選化1 CH2', b3: '選化1 CH3', c1: '選化2 CH1', c2: '選化2 CH2', c3: '選化2 CH3', d1: '選化3 CH1', d2: '選化3 CH2', e1: '選化4 CH1', e2: '選化4 CH2', f1: '選化5 CH1', f2: '選化5 CH2' };   // 成績分頁用的簡稱；加新冊時一起加
-var CLEAR_AFTER = 2, FOLD_MAX = 20, FOLD_LEN = 12;   // 錯題連續答對幾次移出；資料夾上限（與 book.js 一致）
+var CLEAR_AFTER = 1, FOLD_MAX = 20, FOLD_LEN = 12;   // 錯題再答對幾次移出錯題池（Eason 2027-01-03：1 次）；資料夾上限（與 book.js 一致）
 var ASK = ['看不懂詳解', '題目或答案可能有錯'], ASK_DAY = 10, ASK_LEN = 100;   // 「我還是不懂」：類別、每人每天幾題、留言字數（與 app.js 一致）
 var PRACTICE_URL = 'https://script.google.com/macros/s/AKfycbwJKob9L_-y_3hWQxrmA27yCbh029CdCOQYt7ztZl694O-U19Ppuv5E-3oAEQpWKq20/exec';   // 口袋刷題的伺服器：啟動碼只有那邊一套（Eason 2026-12-26），一組碼兩站同一冊一起開
 var VOLUME = { '必修': 'a', '選I': 'b', '選II': 'c', '選III': 'd', '選IV': 'e', '選V': 'f' };   // 口袋刷題的冊 → 本站代號的第一個字
@@ -188,11 +188,11 @@ function home_(me) {
 }
 function wrote_(d) { return d.a ? d.q.filter(function (id) { return d.a[id] && d.a[id][0]; }) : []; }   // 有作答的題（空白＝跳過）
 function streak_(d, id) { return d.w && d.w[id] != null ? d.w[id] : d.a[id][5] ? CLEAR_AFTER : d.f && d.f[id] ? 1 : 0; }   // 錯題已連續答對幾次；滿 CLEAR_AFTER＝不在錯題本
-/** 一組的摘要；days＝哪幾天有寫；q＝每題狀態：2 一次答對、1 訂正完成、0 待訂正；w＝錯題本 {題號: 已連續答對幾次} */
+/** 一組的摘要；days＝哪幾天有寫；q＝每題狀態：2 一次答對、1 訂正完成、0 待訂正；w＝錯題池 {題號: 已連續答對幾次}；e＝錯題庫，曾經寫錯的題 {題號: 錯因}，沒標錯因但把握度選「用猜的」就歸到用猜的，其他沒標的是 −1 */
 function brief_(r) {
   var o = { lv: r[S.aid], id: r[S.id], state: r[S.state], acc: r[S.acc], min: r[S.min], end: r[S.end], flag: r[S.flag] };
   if (r[S.state] !== '作答中') o.n = r[S.n];
-  if (r[S.state] === '已交') { var d = data_(r); o.q = {}; o.w = {}; o.days = d.days || [r[S.end].slice(0, 10)]; wrote_(d).forEach(function (id) { o.q[id] = d.a[id][5] ? 2 : d.f && d.f[id] ? 1 : 0; var k = streak_(d, id); if (k < CLEAR_AFTER) o.w[id] = k; }); }
+  if (r[S.state] === '已交') { var d = data_(r); o.q = {}; o.w = {}; o.e = {}; o.days = d.days || [r[S.end].slice(0, 10)]; wrote_(d).forEach(function (id) { o.q[id] = d.a[id][5] ? 2 : d.f && d.f[id] ? 1 : 0; var k = streak_(d, id); if (k < CLEAR_AFTER) o.w[id] = k; if (!d.a[id][5] || d.b && d.b[id]) o.e[id] = d.c && d.c[id] != null ? d.c[id] : !d.a[id][5] && d.a[id][1] === 0 ? GUESS : -1; }); }
   return o;
 }
 function profile_(me, q) {
@@ -253,13 +253,13 @@ function score_(r, bank, compare) {
   r[S.weak] = weakText_(analyse_([r], bank));
 }
 function pick_(s) { return String(s || '').replace(/[^A-J]/g, '').split('').sort().join('').slice(0, 10); }
-/** 訂正或在錯題本重做：答對才算訂正完成；連續答對 CLEAR_AFTER 次移出錯題本，答錯重新計算（原本答對的也會收進來）。正確率不變 */
+/** 訂正或在錯題本重做：答對才算訂正完成；再答對 CLEAR_AFTER 次移出錯題池，答錯重新計算（原本答對的也會收進來）。正確率不變 */
 function fix_(me, q) {
   need_(me);
   return locked_(function () {
     var r = find_(q.id, me.s), d = r.d, a = d.a && d.a[q.q], b = bank_()[q.q]; if (r[S.state] !== '已交' || !a || !a[0] || !b) throw err_('bad_action');
     var right = pick_(q.p) === b.ans, was = streak_(d, q.q), now = right ? Math.min(CLEAR_AFTER, was + 1) : 0;
-    d.w = d.w || {}; d.w[q.q] = now; if (right && !a[5]) { d.f = d.f || {}; d.f[q.q] = 1; }
+    d.w = d.w || {}; d.w[q.q] = now; if (!right) { d.b = d.b || {}; d.b[q.q] = 1; } if (right && !a[5]) { d.f = d.f || {}; d.f[q.q] = 1; }
     r[S.left] = wrote_(d).filter(function (id) { return !d.a[id][5] && !(d.f && d.f[id]); }).length; save_(r);
     return { ok: true, right: right, left: r[S.left], w: now, out: was < CLEAR_AFTER && now === CLEAR_AFTER, ans: b.ans, sol: key_('s', q.q) };
   });
