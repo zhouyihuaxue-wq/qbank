@@ -69,7 +69,7 @@ fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{
   const banks=d.banks||[];
   const P=banks.reduce((a,b)=>a+(+b.papers||0),0), Q=banks.reduce((a,b)=>a+(+b.questions||0),0);
   const byT=[0,1,2,3].map(t=>banks.filter(b=>+b.tier===t).reduce((a,b)=>a+(+b.questions||0),0));
-  document.getElementById('sub').textContent=`已停止更新，數字停在 ${d.updated||''}｜只顯示題庫統計`;
+  document.getElementById('sub').textContent=`資料更新 ${d.updated||''}｜只顯示題庫統計`;
   document.getElementById('tiles').innerHTML=[
     ['題庫總題數',n(Q)],['卷數',n(P)],['Tier 0 競賽',n(byT[0])],['Tier 1 模考歷屆',n(byT[1])],['Tier 2 段考',n(byT[2])],['Tier 3 光碟',n(byT[3])]
   ].map(([k,v])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');

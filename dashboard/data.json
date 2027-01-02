@@ -1,23 +1,23 @@
 {
-  "updated": "2026-12-02",
+  "updated": "2027-01-02",
   "banks": [
     {
       "name": "化學奧林匹亞初選",
       "tier": 0,
-      "range": "2012–2026",
-      "papers": 15,
-      "questions": 682,
-      "updated": "2026-10-22",
+      "range": "2012–2027",
+      "papers": 16,
+      "questions": 727,
+      "updated": "2027-01-02",
       "note": ""
     },
     {
       "name": "學科能力競賽地區複賽",
       "tier": 0,
       "range": "2003–2025",
-      "papers": 177,
-      "questions": 4630,
-      "updated": "2026-10-22",
-      "note": "理論卷"
+      "papers": 334,
+      "questions": 5054,
+      "updated": "2027-01-02",
+      "note": "理論卷 200 份 4,157 題；實作／實驗卷 134 份 897 題；含全國決賽"
     },
     {
       "name": "清華盃初賽",
@@ -35,7 +35,7 @@
       "papers": 108,
       "questions": 2996,
       "updated": "2026-11-03",
-      "note": "0+1 152；11/03 補 9 份 110 後分科模考"
+      "note": "0+1 152"
     },
     {
       "name": "指考／分科歷屆",
@@ -59,60 +59,69 @@
       "name": "學測模考",
       "tier": 1,
       "range": "99–115 學年",
-      "papers": 213,
-      "questions": 3605,
-      "updated": "2026-11-03",
-      "note": "0+1 36；11/03 補 110全模N1、115中模"
+      "papers": 215,
+      "questions": 3634,
+      "updated": "2027-01-02",
+      "note": "0+1 36"
     },
     {
       "name": "段考",
       "tier": 2,
       "range": "112–115 學年",
-      "papers": 270,
-      "questions": 7372,
-      "updated": "2026-12-02",
-      "note": "1+2 346、0+1+2 48；只出 JSON；12/02 盤點（+10 份，含 11/30 六份 155 題、114武陵高一下三段）"
+      "papers": 296,
+      "questions": 8123,
+      "updated": "2027-01-02",
+      "note": "只出 JSON"
     },
     {
       "name": "龍騰題庫光碟",
       "tier": 3,
       "range": "—",
       "papers": 229,
-      "questions": 15387,
-      "updated": "2026-10-25",
-      "note": "只出 JSON"
+      "questions": 19135,
+      "updated": "2027-01-02",
+      "note": "只出 JSON；改以出題系統的計數方式（題組小題分開計），原計 15,387"
+    },
+    {
+      "name": "周逸光碟題庫",
+      "tier": 3,
+      "range": "—",
+      "papers": 229,
+      "questions": 19135,
+      "updated": "2027-01-01",
+      "note": "只出 JSON；題組小題分開計"
     }
   ],
   "sites": [
     {
       "name": "段考卷網站",
       "url": "https://zhouyihuaxue-wq.github.io/chem-exam/",
-      "count": "251",
-      "updated": "2026-11-03"
+      "count": "278",
+      "updated": "2027-01-02"
     },
     {
       "name": "模考內訓（private-mock）",
       "url": "https://zhouyihuaxue-wq.github.io/private-mock/",
-      "count": "學測 212 回、分科 108 回",
-      "updated": "2026-11-03"
+      "count": "學測 215 回、分科 108 回",
+      "updated": "2027-01-02"
     },
     {
       "name": "化奧網站",
       "url": "https://zhouyihuaxue-wq.github.io/chem-olympiad/",
-      "count": "15",
-      "updated": "2026-10-19"
+      "count": "16",
+      "updated": "2027-01-02"
     },
     {
       "name": "離線題庫",
       "url": "https://zhouyihuaxue-wq.github.io/qbank/",
-      "count": "1116 份",
-      "updated": "2026-12-02"
+      "count": "1531 份",
+      "updated": "2027-01-02"
     },
     {
       "name": "題庫池儀表板",
       "url": "https://zhouyihuaxue-wq.github.io/qbank/dashboard/",
       "count": "—",
-      "updated": "2026-12-02"
+      "updated": "2027-01-02"
     }
   ]
 }
