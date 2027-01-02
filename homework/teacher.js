@@ -21,14 +21,14 @@ async function teacherRoute(h) {
     }
     if (location.hash !== h) return;
     scrollTo(0, 0); tb = tb || firstBook();
-    if (a === 'new') return tNew(); if (a === 'goal') return tGoal(b); if (a === 'stu') return await (T.students.some(s => s.sub === b) ? tStu(b) : tSelf(b)); if (a === 'view') return await tView(b); if (a === 'class') return await tClass();
+    if (a === 'new') return tNew(); if (a === 'goal') return tGoal(b); if (a === 'stu') return await (T.students.some(s => s.sub === b) ? tStu(b) : tSelf(b)); if (a === 'view') return await tView(b); if (a === 'class') return await tClass(); if (a === 'ask') return tAskView(await api('tAsk'));
     tHome();
   } catch (e) { fail(e); }
 }
 function tHome() {
   const B = bookOf(tb), all = qIn(tb).length, list = T.students.concat(onlySelf()).filter(s => !tc || s.cram === tc).map(s => ({ ...s, b: nOf(s, tb) })).sort((a, b) => b.b - a.b);
   view.innerHTML = `<h1>老師</h1><p class="lede">看每個人刷到哪、設定進度目標。</p>
-    <div class="tools"><a class="btn pri" style="text-decoration:none" href="#t/new">設定進度目標</a><a class="btn" style="text-decoration:none" href="#t/class">全班弱點</a></div>
+    <div class="tools"><a class="btn pri" style="text-decoration:none" href="#t/new">設定進度目標</a><a class="btn" style="text-decoration:none" href="#t/class">全班弱點</a>${T.asks == null ? '' : `<a class="btn" style="text-decoration:none" href="#t/ask">學生看不懂的題${T.asks ? `（${T.asks}）` : ''}</a>`}</div>
     ${T.goals.map(g => { const who = T.students.filter(s => inGoal(g, s)), ok = who.filter(s => !lack(g, s)).length; return `<article class="card hw"><div><h2>${esc(g.name)} ${g.open ? '' : '<span class="tagx">已收起</span>'}</h2><p>${esc(day(g.due))} 前，${esc(bookOf(g.book).name)}刷到第 ${g.to} 題</p><p>${esc(range(g))}・達成 <b>${ok}／${who.length}</b> 人</p></div><a class="btn" style="text-decoration:none" href="#t/goal/${esc(g.id)}">看名單</a></article>`; }).join('')}
     <section class="card"><h2>進度</h2><div class="chips">${pickBook()}</div><div class="chips" style="margin:8px 0 6px">${chips('tc', [['', '全部'], ...CRAMS.filter(c => T.students.some(s => s.cram === c)).map(c => [c, c])], v => v === tc)}</div>
     ${PE ? `<p class="warn">讀不到口袋刷題的紀錄：${esc(PE)}。下面只有作業。</p>` : ''}${list.length ? list.map(s => `<a class="srow" style="text-decoration:none;color:inherit" href="#t/stu/${esc(s.sub)}"><span class="top1"><b>${esc(s.name)}</b><span>${esc(s.cram)}・${esc(s.grade)}</span>${s.off ? '<span class="tagx">停用</span>' : ''}${s.flag ? `<span class="tagx bad">${s.flag} 次要看一下</span>` : ''}</span><span class="duo"><span><i>作業</i>${s.only ? '<small>還沒登入百題炸裂</small>' : `<b>${s.b}／${all} 題</b><span class="prog"><b style="width:${s.b / all * 100}%"></b></span><small>${s.n ? `全部 ${s.n} 題・答對 ${pct(s.right, s.n)}%・待訂正 ${s.left} 題・${Math.round(s.min)} 分鐘・最近 ${esc(s.last.slice(5))}` : s.doing ? '寫到一半，還沒交卷' : '還沒開始'}</small>`}</span><span><i>自己練</i>${selfHtml(s.sub)}</span></span></a>`).join('') : '<p class="empty">還沒有學生。把下面的邀請文字貼給學生。</p>'}</section>
@@ -99,11 +99,25 @@ async function tClass() {
   view.innerHTML = `<p style="margin:0"><a href="#t">‹ 老師頁</a></p><h1>全班弱點</h1><p class="lede">${r.weak.n} 題次合計${r.weak.n ? `，正確率 ${pct(r.weak.ok, r.weak.n)}%` : ''}。</p>
     <div class="chips">${pickBook()}</div><div class="chips" style="margin:8px 0 14px">${chips('tc', [['', '全部'], ...CRAMS.map(c => [c, c])], v => v === tc)}</div>
     ${r.hard.length ? `<section class="card"><h2>錯最多的題</h2><p class="hint">上課可以先講這幾題。點開看題目和詳解。</p>${r.hard.map((x, i) => `<details data-hard="${i}"><summary><span style="flex:1"><b>第 ${num(x.id)} 題</b> <small style="color:var(--muted)">${esc(x.tag)}</small></span><span style="font-size:14px;color:var(--muted)">${x.ok}／${x.n} 人答對${x.wn > 1 ? `，${x.wn} 人選 ${esc(x.wrong)}` : ''}</span></summary><div class="hq"></div></details>`).join('')}</section>` : ''}${r.weak.n ? weakHtml(r.weak, { ...TOPIC, cls: true }) : '<p class="empty">還沒有人交卷。</p>'}`;
+  openQ(r.hard);
+}
+/** 展開清單裡的一題時，載入題目、答案和詳解 */
+function openQ(list) {
   view.querySelectorAll('[data-hard]').forEach(d => d.addEventListener('toggle', async () => {
-    const x = r.hard[d.dataset.hard], box = d.querySelector('.hq'); if (!d.open || box.innerHTML) return; box.innerHTML = '<p class="empty">載入題目中…</p>';
-    try { const q = await unseal(x.id, 'q', x.key), s = await unseal(x.id, 's', x.sol); box.innerHTML = qHtml(q, q.options, { mark: k => ({ cls: x.ans.includes(k) ? 'ok' : '', note: x.ans.includes(k) ? '正解' : '' }) }) + `<div class="res sol"><p class="verdict">答案 ${esc(x.ans)}・平均 ${secs(x.sec)}</p>${solHtml(s)}</div>`; showImages(box, { ...q.pic, ...s.pic }); }
+    const x = list[d.dataset.hard], box = d.querySelector('.hq'); if (!d.open || box.innerHTML) return; box.innerHTML = '<p class="empty">載入題目中…</p>';
+    try { const q = await unseal(x.id, 'q', x.key), s = await unseal(x.id, 's', x.sol); box.innerHTML = qHtml(q, q.options, { mark: k => ({ cls: x.ans.includes(k) ? 'ok' : '', note: x.ans.includes(k) ? '正解' : '' }) }) + `<div class="res sol"><p class="verdict">答案 ${esc(x.ans)}${x.sec == null ? '' : `・平均 ${secs(x.sec)}`}</p>${solHtml(s)}</div>`; showImages(box, { ...q.pic, ...s.pic }); }
     catch (e) { box.innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
   }));
+}
+// ---------- 學生看不懂的題 ----------
+function tAskView({ list }) {
+  const row = (x, i) => { const bad = x.who.filter(w => w.k === 1).length; return `<section class="card"><h2>第 ${num(x.id)} 題<small style="font-weight:400;color:var(--muted)">　${esc(bookOf(x.id.split('-')[0]).name)}</small></h2><p style="margin:0 0 6px"><b>${x.who.length} 人</b>問${bad ? `，<span class="tagx bad">${bad} 人說題目或答案可能有錯</span>` : ''}</p>
+    ${x.who.map(w => `<p class="srow" style="margin:0"><a href="#t/stu/${esc(w.sub)}">${esc(w.name)}</a>　<small style="display:inline">${esc(w.cram)}・${esc(w.grade)}・${esc(w.at.slice(5))}・${w.k ? '題目或答案可能有錯' : '看不懂詳解'}</small>${w.t ? `<br>${esc(w.t)}` : ''}</p>`).join('')}
+    <details data-hard="${i}"><summary>看題目和詳解</summary><div class="hq"></div></details>
+    <div class="tools" style="margin:12px 0 0"><button class="btn sm" data-act="tAskDone" data-id="${esc(x.id)}" data-done="${x.todo ? 1 : ''}">${x.todo ? '標成已處理' : '改回待處理'}</button></div></section>`; };
+  const todo = list.map((x, i) => x.todo ? row(x, i) : '').join(''), done = list.map((x, i) => x.todo ? '' : row(x, i)).join('');
+  view.innerHTML = `<p style="margin:0"><a href="#t">‹ 老師頁</a></p><h1>學生看不懂的題</h1><p class="lede">最多人問的在最上面。標成已處理後，學生會看到「老師看過這題了」。</p>${todo || '<p class="empty">目前沒有待處理的題。</p>'}${done ? `<details><summary>已處理</summary><div style="margin-top:12px">${done}</div></details>` : ''}`;
+  openQ(list);
 }
 async function tStu(sub) {
   const [r, self] = await Promise.all([api('tStu', { sub }), selfCard(sub).catch(e => `<section class="card"><h2>自己練（口袋刷題）</h2><p class="empty">${esc(e.message)}</p></section>`)]), list = r.at.slice().reverse();
@@ -122,6 +136,7 @@ const site = () => new URL('../start/', location.href).href;
 Object.assign(ACT, {
   copyInvite: () => { const vol = volOf(bookOf(tb)), code = ((PT ? PT.codes : []).find(c => c[1] === (tb[0] === 'a' ? '必修化學' : vol)) || [])[2] || '（請問老師）'; copy(`【口袋系列・百題炸裂】照題號順序刷，也可以跳題\n1. 用 Safari 或 Chrome 打開 ${site()}\n2. 用 Google 帳號登入，填真實姓名、學校\n3. 題庫選「${vol}」，輸入啟動碼：${code}（口袋刷題的同一冊也會一起開通）`); },
   copyNone: () => copy(`【${G.g.name}】${day(G.g.due)} 前刷到第 ${G.g.to} 題\n還沒完成：${G.no.map(x => `${x.name}（差 ${x.k} 題）`).join('、')}\n${site()}`),
+  async tAskDone(b) { b.disabled = true; try { const r = await api('tAskDone', { q: b.dataset.id, done: !!b.dataset.done }); if (location.hash === '#t/ask') tAskView(r); } catch (e) { b.disabled = false; toast(e.message); } },
   async tState(b) { b.disabled = true; try { T = await api('tState', { goal: b.dataset.id, open: !!b.dataset.open }); home = null; location.hash = '#t'; } catch (e) { b.disabled = false; toast(e.message); } },
   async tRedo(b) {   // 按兩次才送出，避免誤觸
     if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '再按一次確定退回'; return; }

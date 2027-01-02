@@ -40,7 +40,7 @@ function reviewView() {
     ${tab === 'fav' ? `<div class="folds"><div class="chips vols">${chips('foldtab', [['', `全部 ${nIn('')}`], ['#none', `未分類 ${nIn('#none')}`], ...fav.f.map(f => [f, `${f} ${nIn(f)}`])], v => v === fold)}<button class="chip add" data-act="foldNew">＋ 新資料夾</button></div>
       ${fold && fold !== '#none' ? '<button class="link" data-act="foldRename">改名</button>　<button class="link" data-act="foldDel">刪除這個資料夾</button>' : ''}<div id="ffbox"></div></div>` : ''}
     <div class="tools"><select id="filt" class="fsel" style="max-width:100%" aria-label="篩選章節"><option value="">全部章節</option>${books.books.map(b => `<option value="${esc(b.code)}" ${b.code === filt ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select>
-      ${ids.length ? `<button class="btn pri sm" data-act="book">練這 ${Math.min(ids.length, 20)} 題</button>` : ''}</div>
+      ${ids.length ? `<button class="btn pri sm" data-act="book">練這 ${Math.min(ids.length, 20)} 題</button>${home.ask ? '<button class="btn sm" data-act="pdf">輸出 PDF</button>' : ''}` : ''}</div>
     <div id="bookList">${ids.length ? '<p class="empty">載入中…</p>' : `<p class="empty">${tab === 'wrong' ? '目前沒有錯題。' : fold ? '這個資料夾還沒有題目。' : '還沒有收藏題目。作答或看詳解時按「☆ 收藏」就會出現在這裡。'}</p>`}</div></section>`;
   if (ids.length) list($('#bookList'), ids);
 }
@@ -52,6 +52,36 @@ async function list(el, ids) {
   if (!el.isConnected) return;
   el.innerHTML = qs.map((q, i) => { const id = part[i], head = q.crop ? q.head : q.stem.find(s => s.trim()) || (q.group && q.group.stem[0]) || '（圖題）';
     return `<div class="item"><button data-act="one" data-id="${id}"><span class="t">${esc(plain(head))}</span><small>${no(id)}　${esc(q.type)}　${esc(bookName(id))}${w[id] && w[id][1] ? '　再對 1 次就移出' : ''}${answered(id) ? '' : '　還沒寫'}</small></button>${tab === 'fav' && el.id === 'bookList' ? foldSel(id) + `<button class="btn sm" data-act="favDel" data-id="${id}" aria-label="移除第 ${num(id)} 題">移除</button>` : ''}</div>`; }).join('') + (ids.length > part.length ? `<p class="hint">只列前 ${part.length} 題，共 ${ids.length} 題。</p>` : '');
+}
+
+// ---------- 輸出 PDF：排成 A4 預覽，再用瀏覽器的列印存檔；每題都蓋學生姓名的浮水印 ----------
+const PDF_N = 50; let pdfPart = 0;   // 一份最多幾題；正在看第幾份
+async function pdfView() {
+  const all = bookIds(); if (!all.length || !home.ask) { location.hash = '#review'; return; }
+  const n = Math.ceil(all.length / PDF_N); if (pdfPart >= n) pdfPart = 0;
+  const part = pdfPart, ids = all.slice(part * PDF_N, (part + 1) * PDF_N); let K, qs;
+  view.innerHTML = `<p class="empty">排版中，共 ${ids.length} 題…</p>`;
+  try { K = (await api('sheet', { ids })).q; qs = await Promise.all(ids.filter(id => K[id]).map(async id => ({ id, ans: K[id][2], q: await unseal(id, 'q', K[id][0]), s: K[id][1] ? await unseal(id, 's', K[id][1]) : null }))); }
+  catch (e) { return fail(e); }
+  if (location.hash !== '#pdf' || part !== pdfPart) return;
+  const who = me.profile.name, d = new Date(Date.now() + skew + 8 * 36e5).toISOString().slice(0, 10), title = tab === 'wrong' ? '錯題本' : '收藏題目';
+  const wm = `<div class="wm" aria-hidden="true">${`<span>${esc(who)}<br>周逸化學專用教材</span>`.repeat(60)}</div>`, head = x => `<p class="ph"><b>${no(x.id)}</b>　${esc(x.q.type)}　${esc(bookName(x.id))}</p>`;
+  const W = 680; paperPx = W - 20;
+  const body = qs.map(x => `<section class="pq" data-id="${x.id}">${head(x)}${qHtml(x.q, x.q.options, { pressed: () => false })}${wm}</section>`).join(''), sols = qs.map(x => `<section class="pq" data-id="${x.id}">${head(x)}${x.s ? `<p class="pa">答案 ${esc(x.ans)}</p><div class="sol">${solHtml(x.s)}</div>` : '<p>還沒寫過這題，寫完才有詳解。</p>'}${wm}</section>`).join('');
+  paperPx = 0;
+  view.innerHTML = `<div class="noprint"><p class="up"><a href="#review">‹ 錯題本</a></p><h1>輸出 PDF</h1><p class="lede">共 ${qs.length} 題，前面是題目，後面是答案和詳解。每一題都有你的姓名浮水印，請自己使用，不要外傳。</p>
+    ${n > 1 ? `<div class="chips" style="margin-bottom:12px">${chips('part', Array.from({ length: n }, (_, i) => [i, `第 ${i * PDF_N + 1}–${Math.min(all.length, (i + 1) * PDF_N)} 題`]), v => v === part)}</div>` : ''}
+    <div class="tools"><button class="btn pri" data-act="pdfSave">存成 PDF</button></div><p class="hint">按下去會開啟列印畫面。電腦和 Android：印表機選「另存為 PDF」。iPhone、iPad：按「分享」，再選「儲存到檔案」。</p></div>
+    <div class="sheet" style="--z:${Math.min(1, (Math.min(innerWidth, 800) - 32) / W).toFixed(3)};width:${W}px"><h1>${title}　${esc(who)}</h1><p class="ph">周逸化學・百題炸裂　${filt ? esc(bookOf(filt).name) + '　' : ''}${n > 1 ? `第 ${part + 1}／${n} 份　` : ''}${d}　共 ${qs.length} 題</p>${body}<h1 class="brk">答案與詳解</h1>${sols}</div>`;
+  const P = Object.fromEntries(qs.map(x => [x.id, { ...x.q.pic, ...(x.s ? x.s.pic : {}) }]));
+  view.querySelectorAll('.pq').forEach(el => showImages(el, P[el.dataset.id])); scrollTo(0, 0);
+  pdfName = `${title}_${who}_${d}${n > 1 ? `_${part + 1}` : ''}`;
+}
+let pdfName = '';
+async function pdfSave(b) {
+  b.disabled = true; await Promise.all([...view.querySelectorAll('.sheet img')].map(i => i.decode().catch(() => {})));   // 圖都解碼完再印，才不會缺圖
+  const old = document.title; document.title = pdfName;   // 預設檔名
+  addEventListener('afterprint', () => { document.title = old; }, { once: true }); b.disabled = false; print();
 }
 
 function redoList() {   // 從口袋系列帶過來的錯題
@@ -67,6 +97,7 @@ function noteFix(at, id, o) {
 }
 
 Object.assign(ACT, {
+  pdf: () => { pdfPart = 0; location.hash = '#pdf'; }, pdfSave,
   review: () => { location.hash = '#review'; }, one: b => begin('單題練習', [b.dataset.id]), book: () => begin(tab === 'wrong' ? '錯題練習' : '收藏練習', bookIds().sort().slice(0, 20)),
   fav: b => { const id = b.dataset.id; favOp(fav.q[id] ? { op: 'del', id } : { op: 'put', id, fold: '' }); b.closest('.favbox').outerHTML = favBox(id); },
   favDel: b => { favOp({ op: 'del', id: b.dataset.id }); reviewView(); },
@@ -79,7 +110,7 @@ Object.assign(ACT, {
 });
 document.addEventListener('click', e => {
   const d = (e.target.closest('button') || { dataset: {} }).dataset;
-  if (d.tab) { tab = d.tab; reviewView(); } else if (d.foldtab != null) { fold = d.foldtab; reviewView(); }
+  if (d.part) { pdfPart = +d.part; pdfView(); } else if (d.tab) { tab = d.tab; reviewView(); } else if (d.foldtab != null) { fold = d.foldtab; reviewView(); }
 });
 document.addEventListener('change', e => {
   const t = e.target, id = t.dataset.fold;

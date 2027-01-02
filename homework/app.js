@@ -18,7 +18,7 @@ const uline = h => h.replace(/\[\[(\/?)(uu?)\]\]/g, (m, end, k) => end ? '</u>' 
 const chips = (name, list, on) => list.map(([v, t]) => `<button type="button" class="chip" data-${name}="${esc(v)}" aria-pressed="${!!on(v)}">${esc(t)}</button>`).join('');
 const MSG = { auth: '登入已過期，請重新登入', busy: '現在使用的人較多，請稍後再試', shut: '這一冊還沒開通，請先輸入啟動碼',
   banned: '這個帳號已被老師停用，請直接聯絡老師', no_hw: '找不到這些題目，請重新整理', blank: '請先選答案', done: '這幾題都寫過了', not_done: '還沒寫',
-  teacher: '這個帳號不是老師帳號', goal_name: '請填目標名稱', due: '截止時間要在現在之後', to: '請填這一冊的題號', fold: '資料夾名稱不能用，或已經有 20 個' };
+  teacher: '這個帳號不是老師帳號', goal_name: '請填目標名稱', due: '截止時間要在現在之後', to: '請填這一冊的題號', fold: '資料夾名稱不能用，或已經有 20 個', ask_max: '今天已經問了 10 題，明天再問' };
 async function api(action, data = {}) {
   let r;
   try { r = await (await fetch(HW.api, { method: 'POST', body: JSON.stringify({ action, session: me && me.session, ...data }) })).json(); }   // 純文字內容，不觸發 CORS 預檢
@@ -62,7 +62,8 @@ function cutHtml(list, size, strip, kind, wide) {
   flush(); return out.join('');
 }
 const fullHtml = (kind, w) => `<div class="full"><img data-act="zoom" data-src="${kind}_full" style="--w:${Math.round(w * 1.3)}px" alt=""><small>點圖可以放大</small></div>`;
-const roomPx = () => Math.min(innerWidth, 800) - 68;   // 卡片裡可用的寬度
+let paperPx = 0;   // 排 PDF 時改用紙張寬度（book.js 的 pdfView）
+const roomPx = () => paperPx || Math.min(innerWidth, 800) - 68;   // 卡片裡可用的寬度
 const cutQ = q => q.full ? fullHtml('q', q.full) : cutHtml(q.flow, q.size, 'strip', 'q', roomPx());
 /** 題目＋選項。mark(代號) → {cls, note}：檢討時標對錯 */
 function qHtml(q, ops, { relabel, pressed, mark } = {}) {
@@ -224,7 +225,7 @@ function draw() {
     <article class="card test" style="${esc(mark())}"><div class="qmeta"><b>${esc(q.type)}</b><span>${esc(bookName(id))}</span><span>${no(id)}</span>${q.at ? `<span>紙本：${esc(q.at)}</span>` : ''}${score ? '' : '<span>重練，不改成績</span>'}${favBox(id)}</div>
     ${qHtml(q, res ? q.options : ops, { relabel: false, pressed: k => p.includes(k), mark: res && (k => { const m = p.includes(k), a = res.ans.includes(k); return { cls: a ? 'ok' : m ? 'no' : '', note: a ? (m ? '答對' : q.type === '單選' ? '正解' : '漏選') : m ? '不該選' : '' }; }) })}
     ${!res && need(q) ? `<details class="aw"><summary>常用原子量</summary><p>${AW}</p></details>` : ''}<div class="conf" id="conf" hidden></div>
-    <div id="res">${res ? `<div class="res"><p class="verdict ${res.right ? 'ok' : 'no'}" role="status">${res.right ? '答對了' : `答錯了，正解是 ${esc(res.ans)}`}</p>${res.right ? '' : whyHtml(res.c)}<div class="sol">${sol ? solHtml(sol) : `<p class="empty">${esc(err || '載入詳解中…')}${err ? '<br><br><button class="btn" data-act="solAgain">再試一次</button>' : ''}</p>`}</div></div>` : ''}</div></article><div class="bar" id="qbar"></div>`;
+    <div id="res">${res ? `<div class="res"><p class="verdict ${res.right ? 'ok' : 'no'}" role="status">${res.right ? '答對了' : `答錯了，正解是 ${esc(res.ans)}`}</p>${res.right ? '' : whyHtml(res.c)}<div class="sol">${sol ? solHtml(sol) : `<p class="empty">${esc(err || '載入詳解中…')}${err ? '<br><br><button class="btn" data-act="solAgain">再試一次</button>' : ''}</p>`}</div>${sol ? askHtml(id, run.cur.at) : ''}</div>` : ''}</div></article><div class="bar" id="qbar"></div>`;
   showImages(view, { ...q.pic, ...(sol ? sol.pic : {}) }); bar();
 }
 function bar() {
@@ -264,6 +265,23 @@ async function why(c) {   // 標錯因（可以不標）
   const x = run.cur, old = x.res.c, show = () => { if (run && run.cur === x) view.querySelectorAll('[data-why]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.why === x.res.c)); };
   x.res.c = c; show(); try { await api('cause', { id: x.at, q: x.id, c }); stale++; } catch (e) { x.res.c = old; show(); toast('錯因沒存到：' + e.message); }
 }
+// ---------- 我還是不懂：告訴老師這題看不懂，或題目有錯（home.ask：{題號: [類別, 留言, 老師處理了沒]}；後端還沒更新時沒有這一項，就不顯示） ----------
+const ASK = ['看不懂詳解', '題目或答案可能有錯'];   // 與 Code.gs 一致
+function askHtml(id, at, edit) {
+  if (!home || !home.ask) return '';
+  const a = home.ask[id], box = s => `<div class="ask" data-id="${esc(id)}" data-at="${esc(at)}">${s}</div>`;
+  if (!edit) return box(a ? `<p><b>${a[2] ? '老師看過這題了' : '已經告訴老師'}</b>：${ASK[a[0]]}${a[1] ? `，「${esc(a[1])}」` : ''}</p><button class="link" data-act="askOpen">修改</button>　<button class="link" data-act="askDel">收回</button>` : '<button class="btn sm" data-act="askOpen">我還是不懂</button>');
+  return box(`<form data-ask="1"><p><b>哪裡有問題？</b></p><div class="chips">${chips('ask', ASK.map((t, i) => [i, t]), v => v === (a ? a[0] : 0))}</div>
+    <input name="t" maxlength="100" autocomplete="off" value="${esc(a ? a[1] : '')}" placeholder="哪一步看不懂？可以不寫" aria-label="補充說明">
+    <p class="hint">老師會看到你的姓名和留言，用來決定上課要講哪幾題，不會在這裡個別回覆。</p><div class="tools"><button class="btn pri sm">告訴老師</button><button type="button" class="btn sm" data-act="askBack">取消</button></div></form>`);
+}
+const askDraw = (b, edit) => { const x = b.closest('.ask'); x.outerHTML = askHtml(x.dataset.id, x.dataset.at, edit); };
+async function askSend(el, k, t) {
+  const x = el.closest('.ask'), { id, at } = x.dataset; x.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  try { const r = await api('ask', { id: at, q: id, k, t }); if (home) home.ask = r.ask; if (x.isConnected) askDraw(x); toast(k < 0 ? '已收回' : '已經告訴老師'); }
+  catch (e) { if (e.code === 'auth' || e.code === 'banned') return signOut(e.message); x.querySelectorAll('button').forEach(b => { b.disabled = false; }); toast(e.message); }
+}
+document.addEventListener('submit', e => { const f = e.target; if (!f.dataset.ask) return; e.preventDefault(); askSend(f, +f.querySelector('[data-ask][aria-pressed=true]').dataset.ask, f.t.value.trim()); });
 function next() { run.i++; run.cur = null; question(); }
 function summary() {
   clock(false); watchOn(false); run.cur = null; $('.hop').hidden = false; document.body.classList.remove('quiz'); if (stale) refresh().catch(() => {});
@@ -302,7 +320,7 @@ async function see(i, redo) {
   else box.innerHTML = `${head}
     ${qHtml(q, q.options, { mark: k => { const m = mine.includes(k), a = show && x.ans.includes(k); return { cls: a ? 'ok' : m ? 'no' : '', note: a ? (m ? '選對' : '正解') : m ? (show ? '不該選' : '你選的') : '' }; } })}
     ${ok ? '' : cur.me ? `<div class="why"><p>這題為什麼錯？</p><div class="chips">${chips('cause', CAUSES.map((t, n) => [n, t]), v => v === x.c)}</div></div>` : x.c >= 0 ? `<p class="hint" style="margin:12px 0 0">學生標的錯因：${CAUSES[x.c]}</p>` : ''}
-    ${s ? `<div class="res sol"><p class="verdict">答案 ${esc(x.ans)}</p>${solHtml(s)}</div>${cur.me && !ok && !x.f ? `<div class="tools" style="margin-top:14px"><button class="btn pri" data-act="redo" data-i="${i}">看懂了，訂正這題</button></div>` : ''}` : ''}`;
+    ${s ? `<div class="res sol"><p class="verdict">答案 ${esc(x.ans)}</p>${solHtml(s)}</div>${cur.me ? askHtml(x.id, r.id) : ''}${cur.me && !ok && !x.f ? `<div class="tools" style="margin-top:14px"><button class="btn pri" data-act="redo" data-i="${i}">看懂了，訂正這題</button></div>` : ''}` : ''}`;
   showImages(box, { ...q.pic, ...(s ? s.pic : {}) }); box.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 function redoPick(k) {
@@ -321,7 +339,7 @@ async function fix(b) {
 const solHtml = s => s.crop ? s.full ? fullHtml('s', s.full) : s.flow ? cutHtml(s.flow, s.size, 'strip', 's', roomPx()) : '<p class="hint">紙本沒有這題的詳解。</p>' : uline(s.solution && s.solution.length ? blocks(s.solution).join('') : '') + imgsHtml('x', s.answer_images || [], false);
 async function cause(c) {
   const { r, i } = cur, x = r.q[i], old = x.c; x.c = c; see(i);
-  try { await api('cause', { id: r.id, q: x.id, c }); home = null; } catch (e) { x.c = old; toast('錯因沒存到：' + e.message); }
+  try { await api('cause', { id: r.id, q: x.id, c }); stale++; } catch (e) { x.c = old; toast('錯因沒存到：' + e.message); }
 }
 async function weakView() {
   if (stale) { view.innerHTML = '<p class="empty">載入中…</p>'; try { await refresh(); } catch (e) { return fail(e); } if (location.hash !== '#weak') return; }
@@ -335,7 +353,7 @@ async function route() {
   if (top !== 'q') { leave(); clock(false); watchOn(false); if (stale && home) refresh().catch(() => {}); } $('.hop').hidden = false; if (top !== 'q') document.body.classList.remove('quiz');
   if (top === 'me') return location.replace('../start/');
   document.body.classList.toggle('locked', !me); document.body.classList.toggle('teach', top === 't' && !!(me && me.teacher));
-  document.querySelectorAll('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === ({ r: 'home', b: 'home', q: '' }[top] ?? top)));
+  document.querySelectorAll('[data-nav]').forEach(a => a.toggleAttribute('aria-current', a.dataset.nav === ({ r: 'home', b: 'home', q: '', pdf: 'review' }[top] ?? top)));
   if (!HW.api) { view.innerHTML = '<p class="empty">系統準備中。</p>'; return; }
   if (!me || !LINK.get('p')) return LINK.go('homework/' + location.hash);
   if (top === 'q' && !run) return void (location.hash = '#home');
@@ -350,6 +368,7 @@ async function route() {
   if (top === 'redo') return redoList();
   if (top === 'b') { scrollTo(0, 0); return bookView(h.slice(3)); }
   if (top === 'r') return resultView(h.slice(3));
+  if (top === 'pdf') return pdfView();
   scrollTo(0, 0); (top === 'weak' ? weakView : top === 'review' ? reviewView : homeView)();
 }
 const ACT = {
@@ -359,6 +378,7 @@ const ACT = {
   book1: b => { location.hash = '#b/' + b.dataset.id; }, goOn: b => goOn(b.dataset.id), quit: () => { location.hash = run.start ? '#home' : '#review'; }, toBook: () => { location.hash = '#b/' + run.book; },
   goal: b => { const g = home.goals[+b.dataset.i]; begin(g.name, progress(g.book, home.at).open.filter(id => num(id) <= g.to), g.book); },
   again: b => { const l = lvOf(b.dataset.id), f = progress(l.book, home.at).from; begin(`第 ${l.a}–${l.b} 題`, l.q.filter(id => !f[id])); },
+  askOpen: b => askDraw(b, true), askBack: b => askDraw(b), askDel: b => askSend(b, -1, ''),
   logout: () => { const t = location.hash.startsWith('#t'); LINK.out(); location.replace(t ? '../teacher/' : '../start/'); },
 };
 document.addEventListener('click', e => {
@@ -369,6 +389,7 @@ document.addEventListener('click', e => {
   if (d.op) { if (q) choose(d.op); else if (cur && cur.redo) redoPick(d.op); return; }
   if (d.conf && q) { q.c = +d.conf; return bar(); }
   if (d.why && q) return why(+d.why);
+  if (d.ask) return b.parentNode.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b));
   if (d.cause) return cause(+d.cause);
 });
 for (const ev of ['copy', 'contextmenu']) document.addEventListener(ev, e => { if (e.target.closest && e.target.closest('.test')) e.preventDefault(); });
