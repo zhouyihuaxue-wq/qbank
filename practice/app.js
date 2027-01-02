@@ -9,7 +9,7 @@ const LEVELS = { 易: [1, 2], 中: [3], 難: [4, 5] };
 const ZONES = { 化奧: '化奧初選', 學測模: '學測模考', 分科模: '分科模考' };   // 加密題庫（zone/，tools/build_zones.py 產生），三區都按年份一份一份選（Eason 2026-12-25），代碼寫成「學測模 113-全模E3」「化奧 2026-初選」
 const YEAR = b => b === '化奧' ? ' 年' : ' 學年';
 const ALL_BOOKS = [...BOOKS, ...Object.keys(ZONES)];
-const CLEAR_AFTER = 2;   // 錯題連續答對幾次就移出錯題本
+const CLEAR_AFTER = 1;   // 錯題再答對幾次就移出錯題本（Eason 2027-01-03 改成 1 次，和百題炸裂一致）
 
 let Q = [];                    // 索引：{id, ch, type, lv}
 let CH = [];                   // [章節代碼, 檔名]
@@ -254,7 +254,7 @@ function finish(ok) {
   const sec = run.sec[cur.id] = Math.max(1, Math.min(1200, Math.round(watch.ms / 1000))), left = record(cur.id, ok, conf, sec);
   $('#res .verdict').insertAdjacentHTML('beforeend', `<span class="took">這題花了 ${secs(sec)}</span>`);
   if (!ok) $('#res .verdict').insertAdjacentHTML('afterend', whyHtml(db.x[cur.id][2]));
-  if (!ok) toast('已收進錯題本'); else if (left) toast(`連續答對 ${CLEAR_AFTER} 次，移出錯題本`);
+  if (!ok) toast('已收進錯題本'); else if (left) toast('答對了，移出錯題本');
   bar();
 }
 function next() { run.i++; question(); }
@@ -317,7 +317,7 @@ function review() {
   const chs = [...new Set(Object.keys(db[tab]).filter(canRead).map(id => byId.get(id).ch))].sort((a, b) => a - b);
   if (filt && !chs.some(i => CH[i][0] === filt)) filt = '';
   const ids = bookIds();
-  view.innerHTML = `<h1>錯題本</h1><p class="lede">答錯的題會自動收進來，連續答對 ${CLEAR_AFTER} 次就移出。</p>
+  view.innerHTML = `<h1>錯題本</h1><p class="lede">答錯的題會自動收進來，再寫對一次就移出。</p>
     ${statsHtml()}
     <section class="card"><div class="tools"><div class="chips">${chips('tab', [['wrong', '錯題'], ['fav', '收藏']], v => v === tab)}</div></div>
     ${tab === 'fav' ? `<div class="folds"><div class="chips vols">${chips('foldtab', [['', `全部 ${nIn('')}`], ['#none', `未分類 ${nIn('#none')}`], ...fs.map(f => [f, `${f} ${nIn(f)}`])], v => v === fold)}<button class="chip add" data-act="foldNew">＋ 新資料夾</button></div>

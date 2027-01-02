@@ -18,7 +18,7 @@ const uline = h => h.replace(/\[\[(\/?)(uu?)\]\]/g, (m, end, k) => end ? '</u>' 
 const chips = (name, list, on) => list.map(([v, t]) => `<button type="button" class="chip" data-${name}="${esc(v)}" aria-pressed="${!!on(v)}">${esc(t)}</button>`).join('');
 const MSG = { auth: '登入已過期，請重新登入', busy: '現在使用的人較多，請稍後再試', shut: '這一冊還沒開通，請先輸入啟動碼',
   banned: '這個帳號已被老師停用，請直接聯絡老師', no_hw: '找不到這些題目，請重新整理', blank: '請先選答案', done: '這幾題都寫過了', not_done: '還沒寫',
-  teacher: '這個帳號不是老師帳號', goal_name: '請填目標名稱', due: '截止時間要在現在之後', to: '請填這一冊的題號', fold: '資料夾名稱不能用，或已經有 20 個', ask_max: '今天已經問了 10 題，明天再問' };
+  teacher: '這個帳號不是老師帳號', goal_name: '請填目標名稱', due: '截止時間要在現在之後', to: '請填這一冊的題號', fold: '收藏本名稱不能用，或已經有 20 本', ask_max: '今天已經問了 10 題，明天再問' };
 async function api(action, data = {}) {
   let r;
   try { r = await (await fetch(HW.api, { method: 'POST', body: JSON.stringify({ action, session: me && me.session, ...data }) })).json(); }   // 純文字內容，不觸發 CORS 預檢
@@ -171,7 +171,7 @@ function rules(then) {   // 第一次作答前講清楚規則
     <li>每題選完答案，再選<b>把握度</b>。用猜的就老實選「用猜的」，不會扣分。</li>
     <li>不會的可以<b>跳過</b>，不算錯，之後再回來寫。</li>
     <li>按<b>送出答案</b>，馬上看對錯和詳解。成績只算<b>第一次的答案</b>，之後可以重練，但不改成績。</li>
-    <li>答錯的題會自動收進<b>錯題本</b>，連續答對 2 次才移出。</li>
+    <li>答錯的題會自動收進錯題本的<b>錯題池</b>，再寫對一次就移出；<b>錯題庫</b>會留下每一題寫錯的紀錄。</li>
     <li>系統會記錄每題時間、改答案次數和<b>離開這個畫面的次數</b>，老師看得到。</li></ul>
     <div class="tools"><button class="btn pri" data-act="agree">開始</button><button class="btn" data-act="codeBack">先不要</button></div></section>`; scrollTo(0, 0);
 }
@@ -188,9 +188,9 @@ const parts = {};   // 每約 10 題一份紀錄，寫到那一組才跟伺服�
 const part = lv => parts[lv] || (parts[lv] = api('start', { lv }).catch(e => { delete parts[lv]; throw e; }));
 let stale = 0;   // 有新作答，伺服器算的弱點要重抓；每次作答加一，免得舊資料蓋掉新的
 async function refresh() { const v = stale, s = await favQ.then(() => api('home')); if (v === stale) { stale = 0; take(s); } }
-function noteCheck(lv, at, id, right, sec) {   // 先改手上的進度，不必每題重抓
-  let h = home.at.find(a => a.id === at); if (!h) home.at.push(h = { lv, id: at }); if (h.state !== '已交') Object.assign(h, { state: '已交', q: {}, w: {}, days: [], min: 0 });
-  h.q[id] = right ? 2 : 0; if (!right) h.w[id] = 0; h.min = +h.min + sec / 60; const d = new Date(Date.now() + skew + 8 * 36e5).toISOString().slice(0, 10); if (!h.days.includes(d)) h.days.push(d);
+function noteCheck(lv, at, id, right, sec, conf) {   // 先改手上的進度，不必每題重抓
+  let h = home.at.find(a => a.id === at); if (!h) home.at.push(h = { lv, id: at }); if (h.state !== '已交') Object.assign(h, { state: '已交', q: {}, w: {}, e: {}, days: [], min: 0 });
+  h.q[id] = right ? 2 : 0; if (!right) { h.w[id] = 0; (h.e = h.e || {})[id] = conf === 0 ? GUESS : -1; } h.min = +h.min + sec / 60; const d = new Date(Date.now() + skew + 8 * 36e5).toISOString().slice(0, 10); if (!h.days.includes(d)) h.days.push(d);
   results.delete(at); stale++; badge();
 }
 const mark = () => { const t = esc(`${me.profile.name} ${me.email.split('@')[0]}`); return `background-image:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="210" height="120"><text x="10" y="80" transform="rotate(-18 100 60)" font-size="13" fill="#7a8f94" fill-opacity=".2">${t}</text></svg>`).replace(/'/g, '%27')}")`; };   // 淡淡的姓名浮水印，截圖外傳看得出是誰
@@ -249,9 +249,9 @@ async function submit(b) {
   const red = !x.score && progress(x.id.split('-')[0], home.at).st[x.id] === 'no';
   try {
     const r = x.score ? await api('check', { id: x.at, q: x.id, a: [x.p.join(''), x.c, sec, x.ch, x.ops.map(([o], i) => x.p.includes(o) ? 'ABCDEFGHIJ'[i] : '').join('')], out: n, outs: s }) : await api('fix', { id: x.at, q: x.id, p: x.p.join('') });
-    if (x.score) { away.n -= n; away.s -= s; store('chemHw.away', away); noteCheck(x.lv, x.at, x.id, r.right, sec); } else noteFix(x.at, x.id, r);
+    if (x.score) { away.n -= n; away.s -= s; store('chemHw.away', away); noteCheck(x.lv, x.at, x.id, r.right, sec, x.c); } else noteFix(x.at, x.id, r);
     x.res = { c: -1, ...r }; x.busy = false; R.log[x.id] = r.right;
-    if (!r.right) toast('已收進錯題本'); else if (r.out) toast(`連續答對 ${CLEAR_AFTER} 次，移出錯題本`); else if (red) toast('訂正完成，題號變黃色');
+    if (!r.right) toast('已收進錯題池'); else if (r.out) toast('答對了，移出錯題池'); else if (red) toast('訂正完成，題號變黃色');
     if (here()) { draw(); $('#res').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     await loadSol(R, x);
   } catch (e) {
@@ -263,7 +263,7 @@ async function submit(b) {
 async function loadSol(R, x) { x.err = ''; try { x.sol = await unseal(x.id, 's', x.res.sol); } catch (e) { x.err = e.message; } if (run === R && R.cur === x && location.hash === '#q') { const y = scrollY; draw(); scrollTo(0, y); } }
 async function why(c) {   // 標錯因（可以不標）
   const x = run.cur, old = x.res.c, show = () => { if (run && run.cur === x) view.querySelectorAll('[data-why]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.why === x.res.c)); };
-  x.res.c = c; show(); try { await api('cause', { id: x.at, q: x.id, c }); stale++; } catch (e) { x.res.c = old; show(); toast('錯因沒存到：' + e.message); }
+  x.res.c = c; show(); try { await api('cause', { id: x.at, q: x.id, c }); noteCause(x.at, x.id, c); stale++; } catch (e) { x.res.c = old; show(); toast('錯因沒存到：' + e.message); }
 }
 // ---------- 我還是不懂：告訴老師這題看不懂，或題目有錯（home.ask：{題號: [類別, 留言, 老師處理了沒]}；後端還沒更新時沒有這一項，就不顯示） ----------
 const ASK = ['看不懂詳解', '題目或答案可能有錯'];   // 與 Code.gs 一致
@@ -339,13 +339,12 @@ async function fix(b) {
 const solHtml = s => s.crop ? s.full ? fullHtml('s', s.full) : s.flow ? cutHtml(s.flow, s.size, 'strip', 's', roomPx()) : '<p class="hint">紙本沒有這題的詳解。</p>' : uline(s.solution && s.solution.length ? blocks(s.solution).join('') : '') + imgsHtml('x', s.answer_images || [], false);
 async function cause(c) {
   const { r, i } = cur, x = r.q[i], old = x.c; x.c = c; see(i);
-  try { await api('cause', { id: r.id, q: x.id, c }); stale++; } catch (e) { x.c = old; toast('錯因沒存到：' + e.message); }
+  try { await api('cause', { id: r.id, q: x.id, c }); noteCause(r.id, x.id, c); stale++; } catch (e) { x.c = old; toast('錯因沒存到：' + e.message); }
 }
 async function weakView() {
   if (stale) { view.innerHTML = '<p class="empty">載入中…</p>'; try { await refresh(); } catch (e) { return fail(e); } if (location.hash !== '#weak') return; }
   view.innerHTML = `<h1>我的弱點</h1><p class="lede">寫過的 ${home.weak.n} 題合計${home.weak.n ? `，正確率 ${pct(home.weak.ok, home.weak.n)}%` : ''}。</p>${weakHtml(home.weak, TOPIC)}`;
 }
-const statsHtml = () => statRow(doneN(), home.weak.n ? pct(home.weak.ok, home.weak.n) + '%' : '－', Object.keys(wrongs()).length, Object.keys(fav.q).length);
 
 // ---------- 換頁與按鈕 ----------
 async function route() {

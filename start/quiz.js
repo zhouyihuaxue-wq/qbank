@@ -48,7 +48,7 @@ function bookCard(b, name, open, n, done, on) {
   if (!open) return `<button class="book off" data-b="${b}" data-act="codeForm" data-lock="${b}" aria-label="${name}，未解鎖，按這裡輸入啟動碼"><b>${name}</b><span>${LOCK}未解鎖</span><small>${n.toLocaleString()} 題</small></button>`;
   return `<button class="book${b === newBook ? ' sealed' : ''}" data-b="${b}" data-book="${b}" aria-pressed="${on}"><b>${name}</b><span>已解鎖</span><small>做過 ${done.toLocaleString()}／${n.toLocaleString()}</small><i class="prog"><b style="width:${pct(done, n)}%"></b></i>${b === newBook ? SEAL : ''}</button>`;
 }
-const statRow = (n, acc, wrong, fav) => `<div class="stats"><div class="stat">做過<b>${n}</b>題</div><div class="stat">正確率<b>${acc}</b></div><div class="stat">錯題<b>${wrong}</b>題</div><div class="stat">收藏<b>${fav}</b>題</div></div>`;
+const statRow = (n, acc, wrong, fav, pool = '錯題') => `<div class="stats"><div class="stat">做過<b>${n}</b>題</div><div class="stat">正確率<b>${acc}</b></div><div class="stat">${pool}<b>${wrong}</b>題</div><div class="stat">收藏<b>${fav}</b>題</div></div>`;
 addEventListener('keydown', e => {   // 電腦：A～E 或 1～5 選答，Enter 送出／下一題
   if (location.hash !== '#q' || !$('#qbar') || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,select')) return;
   const k = /^[1-9]$/.test(e.key) ? String.fromCharCode(64 + Number(e.key)) : e.key.toUpperCase();

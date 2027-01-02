@@ -246,3 +246,6 @@ main a:not([class]){color:var(--accent)}
 .wm{position:absolute;inset:0;overflow:hidden;display:flex;flex-wrap:wrap;align-content:flex-start}.wm span{flex:none;width:226px;height:96px;padding-top:26px;text-align:center;font-size:15px;line-height:1.4;color:#7a8f94;opacity:.28;transform:rotate(-18deg)}
 @page{size:A4;margin:14mm}
 @media print{body{background:#fff!important}.noprint,.hop,.top,.tbar,#toast{display:none!important}main{max-width:none;margin:0;padding:0}.sheet{zoom:1}.sheet .brk{break-before:page}*{animation:none!important}}
+/* 錯題本三個分頁 */
+.tabs3{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 14px}.tabs3 .chip{padding:5px 4px}.gn{font-weight:400;color:var(--muted);font-size:13px}
+.item:has(.ctl){flex-wrap:wrap;gap:0 10px;padding-bottom:8px}.item:has(.ctl)>button:first-child{flex:1 1 100%;padding-bottom:4px}.ctl{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;width:100%}.ctl .fav{min-height:36px;padding:2px 0}
