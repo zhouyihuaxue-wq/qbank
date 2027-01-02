@@ -27,6 +27,7 @@ h2 small{font-size:12.5px;font-weight:500;color:var(--mute);margin-left:8px}
 .card b{font-size:16px;color:#1e293b;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .card i{font-style:normal;font-size:11px;font-weight:700;color:var(--c,#4f46e5);background:#eef2ff;border-radius:999px;padding:1px 8px}
 .card span{font-size:13.5px;color:var(--mute)}
+.card.off{background:#eef0f2;box-shadow:none;cursor:not-allowed;--c:#9aa3ab}.card.off:hover{transform:none;box-shadow:none}.card.off b,.card.off span{color:#68727b}.card.off i{background:#dfe3e7;color:#5b656e}
 a{color:inherit;text-decoration:none}
 .faq{margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 18px}
 .faq details{border-top:1px solid var(--line);padding:10px 0}
@@ -64,10 +65,14 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:22px 16px 28px}
     <b>化奧歷屆題</b>
     <span>化學奧林匹亞初選歷屆原卷目錄，依年份找到要的卷。</span>
   </a>
-  <a class="card" href="https://zhouyihuaxue-wq.github.io/qbank/chem-studio/" target="_blank" rel="noopener" style="--c:#f59e0b">
-    <b>化學實驗室</b>
-    <span>33 個互動化學實驗、456 種分子的 3D 與結構式，還有小測驗。</span>
-  </a>
+  <div class="card off" aria-disabled="true">
+    <b>🔒 模考 <i>暫停開放</i></b>
+    <span>學測、分科模擬考試題。開放時會在這裡公告。</span>
+  </div>
+  <div class="card off" aria-disabled="true">
+    <b>🔒 化學實驗室 <i>暫停開放</i></b>
+    <span>互動化學實驗與分子 3D 模型。開放時會在這裡公告。</span>
+  </div>
 </div>
 
 <h2>其他網站</h2>
